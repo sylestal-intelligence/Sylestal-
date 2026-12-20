@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sylestal Digital — AI-powered technology intelligence for Indian enterprises</title>
+<meta name="description" content="Ask Sylestal Intelligence about data centres in India, IaaS, GPU-as-a-Service, IT security, DPDP Act compliance, database migration and e-waste. Live research across leading AI models, Google, news and vendor sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<script>
+/* Embedded mode: https://<api-host>/?embed=1 inside the Airo homepage. Airo keeps its own header and footer. */
+if (/[?&]embed=1/.test(location.search)) { document.documentElement.classList.add("embed"); document.write('<base target="_top">'); }
+</script>
+<style>
+/* Brand tokens taken from www.sylestaldigital.com (Airo theme) */
+:root{
+  --primary:#DB143C;--primary-dk:#B80F31;--primary-08:rgba(219,20,60,.08);--primary-05:rgba(219,20,60,.05);--primary-25:rgba(219,20,60,.25);
+  --navy:#1A1A2E;--footer:#111827;--bg:#ffffff;--card:#f7f7f7;--muted-bg:#f2f2f2;--border:#e6e6e6;
+  --text:#0a0a0a;--text-80:rgba(10,10,10,.8);--text-75:rgba(10,10,10,.75);--text-60:rgba(10,10,10,.6);--dim:#6b7280;
+  --success:#10b981;--warning:#f59e0b;
+  --heading:"Cormorant Garamond",Georgia,serif;--sans:"DM Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  --r:16px;--shadow:0 8px 32px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h1,h2,h3,h4{font-family:var(--heading);color:var(--text)}
+
+/* header — same as site */
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;gap:28px;height:80px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text)}
+.brand:hover{text-decoration:none}
+.brand img{height:56px;width:auto;display:block}
+.brand .wm{display:none;font:600 22px var(--heading)}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0;align-items:center}
+.nav ul a{color:var(--text-75);font-size:14px;font-weight:500;padding:6px 0;transition:color .15s}
+.nav ul a:hover{color:var(--primary);text-decoration:none}
+.nav ul a.on{color:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9999px;padding:14px 28px;font-weight:500;font-size:14px;letter-spacing:.02em;cursor:pointer;transition:.18s;border:1px solid transparent;white-space:nowrap}
+.btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary-dk);text-decoration:none}
+.btn-g{background:transparent;border-color:rgba(10,10,10,.15);color:var(--text-80)}.btn-g:hover{border-color:var(--primary);color:var(--primary);text-decoration:none}
+.btn-sm{padding:10px 20px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.burger{display:none;margin-left:auto;background:none;border:1px solid var(--border);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:18px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:96px 0 64px;background:var(--bg)}
+.hero:before{content:"";position:absolute;width:780px;height:780px;right:-260px;top:-260px;background:radial-gradient(circle,rgba(219,20,60,.07) 0%,rgba(0,0,0,0) 65%);pointer-events:none}
+.hero:after{content:"";position:absolute;width:680px;height:680px;left:-280px;bottom:-320px;background:radial-gradient(circle,rgba(26,26,46,.06) 0%,rgba(0,0,0,0) 65%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--primary);
+  border:1px solid var(--primary-25);background:var(--primary-05);padding:8px 20px;border-radius:9999px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--primary)}
+h1{font-weight:500;font-size:clamp(40px,6vw,76px);line-height:1.04;letter-spacing:-.01em;margin:26px auto 22px;max-width:1000px}
+h1 em{font-style:italic;color:var(--primary)}
+.lede{color:var(--text-60);font-weight:300;font-size:clamp(17px,1.7vw,20px);line-height:1.45;max-width:720px;margin:0 auto 40px}
+
+.console{max-width:860px;margin:0 auto;text-align:left;background:#fff;border:1px solid var(--border);border-radius:24px;padding:14px;box-shadow:var(--shadow);transition:border-color .15s}
+.console:focus-within{border-color:var(--primary-25)}
+.console textarea{width:100%;min-height:78px;max-height:220px;resize:none;border:0;outline:0;background:transparent;font-size:17px;padding:10px 12px;line-height:1.5}
+.console textarea::placeholder{color:#9aa0aa}
+.cbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 4px 2px}
+.cbar .hint{margin-right:auto;color:var(--dim);font-size:13px}
+.send{width:48px;height:48px;border-radius:50%;padding:0}
+.cbar .send{margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px auto 0;max-width:960px}
+.chip{border:1px solid var(--border);background:#fff;border-radius:9999px;padding:9px 16px;font-size:14px;cursor:pointer;color:var(--text-80);display:inline-flex;gap:8px;align-items:center;transition:.15s}
+.chip:hover{border-color:var(--primary-25);background:var(--primary-05);color:var(--primary)}
+.chip svg{width:16px;height:16px;color:var(--primary)}
+.trust{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:30px;color:var(--text-60);font-size:13px}
+.trust span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-right:8px;vertical-align:middle}
+
+/* workspace */
+#workspace{display:none;padding:8px 0 64px;background:linear-gradient(#fff,#fafafa)}
+#workspace.on{display:block}
+.wsbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0 22px;border-top:1px solid var(--border)}
+.wsbar .crumb{font-size:13.5px;color:var(--text-60);margin-right:auto}
+.wsbar .crumb a{color:var(--text-60)}.wsbar .crumb b{color:var(--text);font-weight:500}
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.thread{display:flex;flex-direction:column;gap:18px}
+.msg-u{align-self:flex-end;max-width:78%;background:var(--navy);color:#fff;padding:12px 18px;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
+.msg-a{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px 24px 16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.msg-a.v2{border-color:var(--primary-25)}
+.mh{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:var(--text-60);flex-wrap:wrap}
+.mh b{color:var(--text);font-weight:600}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#fff;font:600 14px var(--heading)}
+.tag{border:1px solid var(--border);border-radius:9999px;padding:1px 10px;font-size:12px;color:var(--text-60)}
+.tag.red{color:var(--primary);border-color:var(--primary-25);background:var(--primary-05)}.tag.amber{color:#b45309;border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.06)}
+.md{font-size:15.5px;color:var(--text-80)}
+.md h2{font:600 24px/1.2 var(--heading);margin:22px 0 8px;color:var(--text)}.md h3{font:600 19px var(--heading);margin:16px 0 6px;color:var(--text)}.md h4{font:600 16px var(--heading);margin:12px 0 4px}
+.md p{margin:8px 0}.md h3+p{margin-top:4px}.md ul,.md ol{padding-left:22px;margin:8px 0}.md li{margin:3px 0}.md li::marker{color:var(--primary)}
+.md strong{color:var(--text)}
+.md table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+.md th{background:var(--card);font-weight:600;color:var(--text)}
+.md code{background:var(--muted-bg);padding:1px 6px;border-radius:5px;font-size:13px}
+.md pre{background:var(--card);border:1px solid var(--border);padding:12px;border-radius:10px;overflow:auto}
+.md blockquote{border-left:3px solid var(--primary);margin:10px 0;padding:2px 14px;color:var(--text-60)}
+.md em{color:var(--text-60)}.md hr{border:0;border-top:1px solid var(--border);margin:16px 0}
+sup.cite a{font-size:10.5px;color:var(--primary);background:var(--primary-08);border-radius:5px;padding:0 4px;margin-left:1px}
+.thinking{display:flex;gap:10px;align-items:center;color:var(--text-60);font-size:14.5px}
+.dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-right:3px;animation:bl 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+.qs{margin-top:14px;display:grid;gap:10px}
+.q{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:13px 15px}
+.q b{font-weight:600;font-size:15px;color:var(--text)}.q small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.opt{border:1px solid var(--border);border-radius:9999px;padding:6px 13px;font-size:13.5px;background:#fff;cursor:pointer;color:var(--text-80)}
+.opt:hover{border-color:var(--primary-25)}
+.opt.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.q input{width:100%;margin-top:8px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 11px;font-size:14px}
+.q input:focus{outline:0;border-color:var(--primary-25)}
+.qsend{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;flex-wrap:wrap}
+
+.offer{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--primary-05);border:1px solid var(--primary-25)}
+.offer div{flex:1;min-width:200px}.offer b{display:block;font:600 19px var(--heading)}.offer small{color:var(--text-60)}
+.redir{font-size:12.5px;color:var(--text-60);margin-top:4px}
+.srcs{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+.srcs summary{cursor:pointer;color:var(--text-60);font-size:13.5px}
+.srcs ol{margin:8px 0 0;padding-left:20px;font-size:13.5px;columns:2;column-gap:28px}
+.srcs li{break-inside:avoid;margin:3px 0;color:var(--dim)}
+.srcs li a{color:var(--text-80)}
+.acts{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.ib{background:#fff;border:1px solid var(--border);border-radius:9999px;padding:6px 12px;font-size:13px;color:var(--text-60);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.ib:hover{color:var(--primary);border-color:var(--primary-25)}.ib.on-up{color:var(--success);border-color:var(--success)}.ib.on-down{color:var(--primary);border-color:var(--primary)}
+.ib svg{width:15px;height:15px}
+.fb{margin-top:10px;border:1px solid var(--primary-25);background:var(--primary-05);border-radius:14px;padding:13px 15px}
+.fb b{color:var(--text)}
+.fb textarea{width:100%;margin-top:8px;min-height:60px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 11px;resize:vertical}
+.composer{position:sticky;bottom:16px;margin-top:22px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:24px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;box-shadow:var(--shadow)}
+.composer textarea{flex:1;border:0;outline:0;background:transparent;resize:none;min-height:46px;max-height:160px;padding:12px 12px;font-size:15.5px}
+
+.side{position:sticky;top:100px;display:grid;gap:14px;max-height:calc(100vh - 116px);overflow:auto;padding-bottom:6px}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.card h4{margin:0 0 12px;font:600 13px var(--heading);letter-spacing:.1em;text-transform:uppercase;color:var(--primary)}
+.persona{display:flex;align-items:center;gap:12px}
+.persona .ic{width:42px;height:42px;border-radius:50%;background:var(--primary-08);display:grid;place-items:center;color:var(--primary);font:600 14px var(--sans)}
+.persona b{font:600 20px var(--heading)}
+.bar{height:4px;background:var(--muted-bg);border-radius:9px;margin:12px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary);width:0;transition:width .6s}
+.sig{font-size:13px;color:var(--text-60)}
+.card select{width:100%;margin-top:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;margin:0}.kv dt{color:var(--dim);text-transform:capitalize}.kv dd{margin:0;color:var(--text-80)}
+.muted{color:var(--text-60)}.empty{color:var(--dim);font-size:13.5px}
+.cta-stack{display:grid;gap:8px}
+
+/* sections */
+section.band{padding:112px 0;border-top:1px solid var(--border)}
+section.band.navy{background:var(--navy);border:0;color:#fff}
+.kicker{font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--primary);margin-bottom:12px}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.sh h2{font-weight:600;font-size:clamp(34px,4.2vw,56px);line-height:1.05;margin:0}
+.sh p{color:var(--text-60);font-weight:300;font-size:18px;margin:12px 0 0;max-width:640px}
+.navy .sh h2,.navy h2{color:#fff}.navy .sh p,.navy p{color:rgba(255,255,255,.6)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.sol{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:12px;transition:.2s}
+.sol:hover{border-color:var(--primary-25);box-shadow:var(--shadow);transform:translateY(-2px)}
+.sol .si{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--primary-08);color:var(--primary)}
+.sol h3{margin:4px 0 0;font-weight:600;font-size:24px}.sol p{margin:0;color:var(--text-60);font-size:15px;flex:1}
+.sol .row{display:flex;gap:8px;flex-wrap:wrap}
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
+.ps{border-top:1px solid rgba(255,255,255,.15);padding-top:22px}
+.ps:before{counter-increment:s;content:"0" counter(s);font:600 15px var(--heading);color:var(--primary);letter-spacing:.1em}
+.ps h4{margin:10px 0 8px;font-weight:600;font-size:24px;color:#fff}.ps p{margin:0;font-size:15px;color:rgba(255,255,255,.6);font-weight:300}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--border);background:#fff;border-radius:9999px;padding:7px 15px;font-size:13.5px;cursor:pointer;color:var(--text-75)}
+.tab.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+.ni{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px;transition:.2s}
+.ni:hover{box-shadow:var(--shadow)}
+.ni a{color:var(--text);font:600 19px/1.25 var(--heading)}.ni small{color:var(--dim);font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+.ni .ask{align-self:flex-start;font-size:13px;color:var(--primary);background:none;border:0;padding:0;cursor:pointer}
+.priv{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.priv h2{font-weight:600;font-size:clamp(30px,3.4vw,44px);line-height:1.1;margin:0 0 12px}
+.priv ul{margin:0;padding-left:18px;color:var(--text-60)}.priv li{margin:8px 0}.priv li::marker{color:var(--primary)}
+.cta{text-align:center}
+.cta h2{font-weight:600;font-size:clamp(40px,5vw,72px);line-height:1;margin:0 0 18px}
+.cta p{font-size:18px;font-weight:300;margin:0 auto 34px;max-width:620px}
+.cta .row{display:flex;gap:22px;justify-content:center;align-items:center;flex-wrap:wrap}
+.cta .row a.plain{color:rgba(255,255,255,.6);font-size:14px}
+
+footer{background:var(--footer);color:rgba(255,255,255,.6);padding:72px 0 28px;font-size:15px}
+.fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+.fg img{height:48px;width:auto;background:#fff;border-radius:6px;padding:4px}
+.fg p{max-width:340px;color:rgba(255,255,255,.7);margin:18px 0}
+.fg h5{font:600 12px var(--heading);letter-spacing:.1em;text-transform:uppercase;color:var(--primary);margin:6px 0 18px}
+.fg a{color:rgba(255,255,255,.8);display:block;margin:0 0 12px}.fg a:hover{color:#fff;text-decoration:none}
+.fg .contact a{color:var(--primary)}
+.fbot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08);margin-top:48px;padding-top:22px;font-size:12px;color:rgba(255,255,255,.35)}
+.fbot a{color:rgba(255,255,255,.5)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(17,24,39,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.dlg{width:100%;max-width:540px;background:#fff;border-radius:24px;padding:30px;max-height:94vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.dlg h3{margin:0 0 6px;font-weight:600;font-size:30px;line-height:1.1}.dlg p{margin:0 0 18px;color:var(--text-60);font-size:15px}
+.fgp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--text-75);font-weight:500}.fld.full{grid-column:1/-1}
+.fld input,.fld select{background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:15px;font-weight:400;color:var(--text);outline:0}
+.fld input:focus,.fld select:focus{border-color:var(--primary)}
+.consent{display:flex;gap:10px;font-size:12.5px;color:var(--text-60);margin:16px 0;line-height:1.5}
+.consent input{margin-top:3px;accent-color:var(--primary)}
+.err{color:var(--primary);font-size:13px;min-height:18px}
+.hp{position:absolute;left:-9999px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:9999px;font-size:14px;z-index:90;display:none}
+.preview{position:fixed;left:14px;bottom:14px;z-index:70;font-size:12px;background:#fff7ed;border:1px solid rgba(245,158,11,.45);color:#b45309;padding:6px 12px;border-radius:9999px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:60;display:none}
+
+/* attachments */
+.attach{padding:8px 14px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;padding:2px 8px 6px}
+.tray:empty{display:none}
+.fchip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 6px 5px 8px;font-size:12.5px;max-width:280px}
+.fchip img,.fchip .fi{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:none}
+.fchip .fi{display:grid;place-items:center;background:var(--primary-08);color:var(--primary);font:600 9.5px var(--sans);text-transform:uppercase}
+.fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fchip small{color:var(--dim);display:block}
+.fchip .x{background:none;border:0;color:var(--dim);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}.fchip .x:hover{color:var(--primary)}
+.fchip.busy{opacity:.6}
+.drag{outline:2px dashed var(--primary)!important;outline-offset:4px}
+.ufiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-bottom:6px}
+.composer .tray{flex-basis:100%}
+
+/* embedded inside the Airo homepage */
+html.embed header,html.embed footer,html.embed .totop,html.embed .preview{display:none!important}
+html.embed{scroll-padding-top:16px}html.embed .side{top:16px;max-height:calc(100vh - 32px)}html.embed .hero{padding-top:56px}
+
+@media (max-width:1100px){.nav ul{gap:14px}.nav ul a{font-size:13px}}
+@media (max-width:1060px){.ws{grid-template-columns:1fr}.side{position:static;max-height:none}.pipe{grid-template-columns:repeat(2,1fr)}.grid,.news{grid-template-columns:repeat(2,1fr)}.fg{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.nav ul{display:none;position:absolute;top:80px;left:0;right:0;flex-direction:column;align-items:flex-start;gap:4px;background:#fff;padding:12px 32px 18px;border-bottom:1px solid var(--border)}
+  .nav ul.open{display:flex}.burger{display:block}.nav>.btn-p{display:none}.priv{grid-template-columns:1fr}}
+@media (max-width:620px){.wrap{padding:0 20px}.grid,.news,.pipe,.fg{grid-template-columns:1fr}.fgp{grid-template-columns:1fr}.msg-u{max-width:92%}.srcs ol{columns:1}.hero{padding-top:64px}.trust{gap:14px}section.band{padding:80px 0}.cbar .hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 18a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19.5 11 3.5 3.5 0 0 1 18 18z"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-recycle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.6-2.7l1.4-2.4M11 19h8.2a1.8 1.8 0 0 0 1.6-2.7l-1.2-2M14 16l-3 3 3 3M8.3 13.6 7 8.8l-4.8 1.3M9.3 5.6l1.1-1.9a1.8 1.8 0 0 1 3.1 0l3.9 6.8M13.4 9.4l4.8 1.3 1.3-4.8"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4V10zM7 10l4-7a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.3 21H7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V3h3v11zM17 14l-4 7a2.5 2.5 0 0 1-2.5-2.5V15H5.3a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 6.7 3H17"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.5 6"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#45e3bf"/><stop offset="1" stop-color="#5b8cff"/></linearGradient></defs><path d="M16 2 28 8v8c0 7.5-5.2 12.3-12 14-6.8-1.7-12-6.5-12-14V8z" fill="url(#lg)"/><path d="M20.5 11.5c-1-1.2-2.6-1.9-4.4-1.9-2.6 0-4.3 1.3-4.3 3.2 0 4.2 8.8 2.3 8.8 6.6 0 2-1.9 3.4-4.6 3.4-2 0-3.8-.8-4.9-2.2" fill="none" stroke="#04121a" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://www.sylestaldigital.com/" data-home aria-label="Sylestal Digital — Home"><img src="data:image/png;base64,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" alt="Sylestal Digital" width="77" height="56"><span class="wm">Sylestal Digital</span></a>
+    <ul id="menu">
+      <li><a class="on" href="https://www.sylestaldigital.com/" data-home>Home</a></li>
+      <li><a href="https://www.sylestaldigital.com/ai-infrastructure">AI Infrastructure</a></li>
+      <li><a href="https://www.sylestaldigital.com/leigosapien">LeigoSapien</a></li>
+      <li><a href="https://www.sylestaldigital.com/rebel">OverDrive</a></li>
+      <li><a href="https://www.sylestaldigital.com/it-security">IT Security</a></li>
+      <li><a href="https://www.sylestaldigital.com/e-waste">E-Waste</a></li>
+      <li><a href="https://www.sylestaldigital.com/services">Services</a></li>
+      <li><a href="https://www.sylestaldigital.com/news">News</a></li>
+      <li><a href="https://www.sylestaldigital.com/blog">Blog</a></li>
+      <li><a href="https://www.sylestaldigital.com/arcade">Arcade</a></li>
+    </ul>
+    <a class="btn btn-p btn-sm" href="https://www.sylestaldigital.com/inquiry">Discuss your project</a>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Sylestal Intelligence</span>
+    <h1>Clarity for the technology decision <em>in front of you.</em></h1>
+    <p class="lede">Describe what you're weighing up, or share the RFP, quote or audit report on your desk. You'll get the questions worth asking, the options worth considering and a recommendation you can defend in the boardroom, grounded in today's market rather than last year's brochure.</p>
+
+    <form class="console" id="heroForm" autocomplete="off">
+      <label for="heroInput" class="sr">Ask Sylestal Intelligence</label>
+      <textarea id="heroInput" rows="2" placeholder="e.g. We're a Mumbai NBFC moving out of our server room. Which data centre options should we evaluate?"></textarea>
+      <div class="tray" id="tray-hero" aria-label="Attached files"></div>
+      <div class="cbar">
+        <button type="button" class="ib attach" data-attach="hero" title="Attach documents or images (PDF, Word, Excel, PowerPoint, CSV, images)"><svg><use href="#i-clip"/></svg>Attach files</button>
+        <span class="hint">PDF, Word, Excel, PowerPoint, images</span>
+        <button class="btn btn-p send" type="submit" aria-label="Ask"><svg width="20" height="20"><use href="#i-send"/></svg></button>
+      </div>
+    </form>
+
+    <div class="trust">
+      <span>Vendor-neutral advice</span><span>Sources you can check</span><span>Your documents, analysed</span><span>DPDP-compliant data handling</span>
+    </div>
+  </div>
+</section>
+
+<section id="workspace" aria-label="Your research">
+  <div class="wrap">
+    <div class="wsbar">
+      <div class="crumb"><a href="#top" data-home>Home</a> &nbsp;/&nbsp; <b>Your research</b></div>
+      <button type="button" class="btn btn-g btn-sm" data-act-global="home">← Back to home</button>
+      <button type="button" class="btn btn-g btn-sm" data-act-global="new">New conversation</button>
+      <a class="btn btn-p btn-sm" href="https://www.sylestaldigital.com/services">Explore services</a>
+    </div>
+  </div>
+  <div class="wrap ws">
+    <div>
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <form class="composer" id="compForm" autocomplete="off">
+        <div class="tray" id="tray-comp" aria-label="Attached files"></div>
+        <button type="button" class="ib attach send" data-attach="comp" title="Attach documents or images" aria-label="Attach files" style="width:44px;height:44px;justify-content:center"><svg width="18" height="18"><use href="#i-clip"/></svg></button>
+        <label for="compInput" class="sr">Follow-up question</label>
+        <textarea id="compInput" rows="1" placeholder="Ask a follow-up, answer the questions above, or challenge the analysis…"></textarea>
+        <button class="btn btn-p send" type="submit" aria-label="Send"><svg width="20" height="20"><use href="#i-send"/></svg></button>
+      </form>
+    </div>
+    <aside class="side" aria-label="Live analysis">
+      <div class="card">
+        <h4>Tailored for you</h4>
+        <div class="persona"><div class="ic" id="pIc">?</div><div><b id="pLabel">Understanding you…</b><div class="sig" id="pSig">Detected from your questions</div></div></div>
+        <div class="bar"><i id="pBar"></i></div>
+        <select id="pSel" aria-label="Correct your role"><option value="">Not right? Tell us your role…</option></select>
+      </div>
+      <div class="card" id="nextCard"><h4>Talk to a specialist</h4>
+        <div class="cta-stack">
+          <a class="btn btn-p btn-sm" id="bookBtn" href="https://www.sylestaldigital.com/inquiry" target="_blank" rel="noopener">Book a 30-min consultation</a>
+          <a class="btn btn-g btn-sm" href="https://wa.me/919967303104" target="_blank" rel="noopener">WhatsApp our team</a>
+          <a class="btn btn-g btn-sm" href="tel:+919967303104">Call +91 99673 03104</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="band" id="solutions">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">Ask about anything we do</div><h2>Everything under one roof.</h2><p>Start a conversation on any of these, or go straight to the solution page.</p></div></div>
+    <div class="grid" id="solGrid"></div>
+  </div>
+</section>
+
+<section class="band navy" id="how">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">How it works</div><h2>Think of it as a first meeting with a senior consultant.</h2></div></div>
+    <div class="pipe">
+      <div class="ps"><h4>Listens first</h4><p>Understands your organisation, your role and what you're really trying to decide.</p></div>
+      <div class="ps"><h4>Asks what matters</h4><p>Location, current set-up, scale, compliance, timeline, budget: the details that change the answer.</p></div>
+      <div class="ps"><h4>Does the homework</h4><p>Studies the current market, recent developments and your documents, then weighs the options honestly.</p></div>
+      <div class="ps"><h4>Recommends</h4><p>A clear recommendation with reasoning and sources, and our specialists if you want to take it further.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="newsBand">
+  <div class="wrap">
+    <div class="sh"><div><div class="kicker">Latest news</div><h2>What's moving in technology.</h2><p>AI infrastructure, security, data protection and IT regulation, updated through the day. <a href="https://www.sylestaldigital.com/news">All news →</a></p></div>
+      <div class="tabs" id="newsTabs"></div></div>
+    <div class="news" id="newsGrid"><div class="empty">Loading live news…</div></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap priv">
+    <div><div class="kicker">Your privacy</div><h2>Your data, handled the way we'd advise you to.</h2>
+      <p class="muted">We ask for your name, organisation, e-mail and phone so a specialist can follow up and so the research fits your organisation. We practise what we advise under India's DPDP Act, 2023.</p></div>
+    <ul><li>Used only to answer your questions and contact you about them</li><li>Files you attach are stored securely with your enquiry, used only to answer you, and deleted on request</li><li>Never sold or shared for others' marketing</li><li>AI providers process questions under their API terms; we don't send your contact details to them</li><li>Ask us to access, correct or erase your data any time: <a href="mailto:sylestaldigital@sylestaldigital.com">sylestaldigital@sylestaldigital.com</a></li></ul>
+  </div>
+</section>
+<section class="band navy cta">
+  <div class="wrap">
+    <h2>Ready to get started?</h2>
+    <p>Tell us about your infrastructure, security or data challenge. We respond within one business day.</p>
+    <div class="row"><a class="btn btn-p" href="https://www.sylestaldigital.com/inquiry">Send an Inquiry →</a><a class="plain" href="mailto:sylestaldigital@sylestaldigital.com">sylestaldigital@sylestaldigital.com</a><a class="plain" href="tel:+919967303104">+91 9967303104</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fg">
+      <div><a href="https://www.sylestaldigital.com/" data-home aria-label="Sylestal Digital — Home"><img src="data:image/png;base64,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" alt="Sylestal Digital" width="66" height="48"></a>
+        <p>A focused, compliant, and trusted technology partner for businesses, government, and institutions. Secure today. Safer tomorrow.</p>
+        <div class="contact"><a href="mailto:sylestaldigital@sylestaldigital.com">✉ sylestaldigital@sylestaldigital.com</a><a href="tel:+919967303104" style="color:rgba(255,255,255,.8)">☏ +91 9967303104</a></div></div>
+      <div><h5>Solutions</h5><a href="https://www.sylestaldigital.com/ai-infrastructure">AI Infrastructure</a><a href="https://www.sylestaldigital.com/leigosapien">Data Privacy — LeigoSapien</a><a href="https://www.sylestaldigital.com/rebel">Database Modernisation — OverDrive</a><a href="https://www.sylestaldigital.com/it-security">IT Security</a><a href="https://www.sylestaldigital.com/e-waste">E-Waste Management</a><a href="https://www.sylestaldigital.com/services">All Services</a></div>
+      <div><h5>Company</h5><a href="https://www.sylestaldigital.com/" data-home>Home</a><a href="https://www.sylestaldigital.com/blog">Blog</a><a href="https://www.sylestaldigital.com/inquiry">Send an Inquiry</a><a href="https://www.sylestaldigital.com/privacy-policy">Privacy Policy</a></div>
+      <div><h5>Resources</h5><a href="https://www.sylestaldigital.com/news">News</a><a href="https://www.sylestaldigital.com/arcade">Games</a></div>
+    </div>
+    <div class="fbot"><span>© 2026 Sylestal Digital. All rights reserved. · AI-assisted research can contain errors; verify critical facts. Not legal advice.</span><span><a href="https://www.linkedin.com/company/sylestaldigital/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;·&nbsp; www.sylestaldigital.com</span></div>
+  </div>
+</footer>
+<button class="btn btn-p btn-sm totop" id="toTop" data-act-global="home" aria-label="Back to top">↑ Top</button>
+
+<div class="modal" id="leadModal" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
+  <form class="dlg" id="leadForm" novalidate>
+    <h3 id="leadTitle">Before we start researching</h3>
+    <p>Tell us who you are so the analysis fits your organisation, and so a specialist can help if you want to go further.</p>
+    <div class="fgp">
+      <label class="fld">Full name *<input name="name" required autocomplete="name" maxlength="80"></label>
+      <label class="fld">Organisation *<input name="org" required autocomplete="organization" maxlength="120"></label>
+      <label class="fld">Work e-mail *<input name="email" type="email" required autocomplete="email" maxlength="120"></label>
+      <label class="fld">Phone *<input name="phone" type="tel" required autocomplete="tel" placeholder="+91 98xxx xxxxx" maxlength="18"></label>
+      <label class="fld full">Your role <span style="color:var(--dim)">(optional, we'll work it out otherwise)</span><select name="role" id="roleSel"><option value="">Let the AI work it out</option></select></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </div>
+    <label class="consent"><input type="checkbox" name="consent" required>
+      <span>I agree that Sylestal Digital may process these details and my questions to answer them and contact me about related services, as set out in the <a href="https://www.sylestaldigital.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. Any files I attach will be analysed by Sylestal’s AI providers and stored securely with my enquiry; I will only share files I am permitted to share. I can withdraw consent at any time by writing to sylestaldigital@sylestaldigital.com.</span></label>
+    <div class="err" id="leadErr" role="alert"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button type="button" class="btn btn-g" id="leadCancel">Cancel</button>
+      <button type="submit" class="btn btn-p" id="leadSubmit">Start my research</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" multiple hidden accept=".pdf,.docx,.xlsx,.pptx,.csv,.txt,.md,.json,.xml,.log,.html,image/png,image/jpeg,image/webp,image/gif">
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   Sylestal Intelligence — front-end
+   Set window.SYLESTAL_API_BASE before this script (e.g. "https://api.sylestaldigital.com").
+   If it isn't set, the page runs in PREVIEW mode with sample answers.
+   ═══════════════════════════════════════════════════════════════════════════ */
+(() => {
+const RAW = (window.SYLESTAL_API_BASE !== undefined) ? window.SYLESTAL_API_BASE : "__API_BASE__";
+const PREVIEW = RAW === "__API_BASE__" || /[?&]demo=1/.test(location.search);
+const API = PREVIEW ? "" : String(RAW).replace(/\/$/, "");
+const SITE = "https://www.sylestaldigital.com";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} } };
+
+const TOPICS = [
+  { k: "data_centre", icon: "i-dc", label: "Data Centre India", q: "We need to choose a colocation data centre in India. Which providers and locations should we evaluate?", page: SITE + "/ai-infrastructure", d: "Colocation, DR sites, Tier & compliance, carrier ecosystems across Mumbai, Chennai, Hyderabad, NCR and more." },
+  { k: "iaas_cloud", icon: "i-cloud", label: "IaaS & Cloud", q: "Should we move our workloads to an Indian sovereign cloud or a hyperscaler? Help us compare.", page: SITE + "/ai-infrastructure", d: "Hybrid and multi-cloud, sovereign deployments for BFSI, healthcare and government, FinOps." },
+  { k: "gpu", icon: "i-gpu", label: "GPU as a Service", q: "We want to fine-tune and serve an LLM with data staying in India. What GPU-as-a-Service options make sense?", page: SITE + "/ai-infrastructure", d: "Hourly GPU clusters for training, fine-tuning and inference, with India data residency." },
+  { k: "it_security", icon: "i-shield", label: "IT Security", q: "Our RBI audit flagged endpoint and VAPT gaps. What should our security roadmap look like?", page: SITE + "/it-security", d: "VAPT, endpoint and network security, awareness training, compliance and incident response." },
+  { k: "dpdp", icon: "i-lock", label: "DPDP Act", q: "What do we need to do to comply with the DPDP Act, and by when?", page: SITE + "/leigosapien", d: "LeigoSapien Discovery+: 100% on-premise consent in 22+ Indian languages, rights and grievance workflows, and data discovery that acts." },
+  { k: "db_migration", icon: "i-db", label: "Database Migration", q: "Our Oracle licence renewal is expensive. Is migrating to PostgreSQL realistic for us?", page: SITE + "/rebel", d: "OverDrive: automated schema, code and data migration across Oracle, Db2, SQL Server, PostgreSQL and MySQL, validated before cutover." },
+  { k: "ewaste", icon: "i-recycle", label: "E-Waste & ITAD", q: "We're retiring 400 laptops and old servers. How do we destroy data securely and stay compliant?", page: SITE + "/e-waste", d: "Destruction only, never resale: HDDs, SSDs, servers, tapes and phones shredded under CCTV, with sealed chain of custody and a Certificate of Destruction." },
+];
+const PERSONAS = [["student","Student / Researcher"],["ceo","CEO / MD / Founder"],["cfo","CFO / Finance"],["cio","CIO / IT Head"],["cto","CTO / Architect"],["ciso","CISO / Security"],["dpo","DPO / Privacy / Legal"],["it_manager","IT Manager"],["procurement","Procurement / Purchase"],["other","Other"]];
+
+let sessionId = store.get("sy_session");
+let pending = null, busy = false, cfg = { booking: null };
+const trays = { hero: [], comp: [] };
+const answers = new Map();   // messageId -> {markdown, sources, questionText}
+
+/* ── boot ─────────────────────────────────────────────────────────────── */
+$("#solGrid").innerHTML = TOPICS.filter((t) => t.k !== "iaas_cloud").map((t) => `<div class="sol"><div class="si"><svg width="22" height="22"><use href="#${t.icon}"/></svg></div>
+  <h3>${t.label}</h3><p>${t.d}</p><div class="row"><button class="btn btn-g" data-q="${esc(t.q)}">Ask the AI</button><a class="btn btn-g" href="${t.page}">View solution →</a></div></div>`).join("");
+const opts = PERSONAS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+$("#roleSel").insertAdjacentHTML("beforeend", opts); $("#pSel").insertAdjacentHTML("beforeend", opts);
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) { ask(b.dataset.q); } });
+
+const ph = ["Which data centre in Mumbai suits a 20-rack BFSI workload with DR in Chennai?", "Compare GPU-as-a-Service options in India for a 70B model.", "What does the DPDP Act mean for a hospital chain?", "Oracle to PostgreSQL: risks, timeline and savings?", "How should a bank dispose of 2,000 hard drives under RBI guidance?"];
+let phi = 0; setInterval(() => { const t = $("#heroInput"); if (!t.value && document.activeElement !== t) t.placeholder = "e.g. " + ph[phi++ % ph.length]; }, 4200);
+
+(async () => {
+  if (!PREVIEW) try { cfg = await (await fetch(API + "/api/config")).json(); if (cfg.booking) $("#bookBtn").href = cfg.booking; } catch {}
+})();
+if (PREVIEW) document.body.insertAdjacentHTML("beforeend", `<div class="preview">Preview mode · sample answers</div>`);
+
+for (const [id, f, tk] of [["heroForm", "heroInput", "hero"], ["compForm", "compInput", "comp"]]) {
+  $("#" + id).addEventListener("submit", (e) => {
+    e.preventDefault(); const v = $("#" + f).value.trim(); const files = trays[tk];
+    if (files.some((x) => x.busy)) return toast("Still preparing your files…");
+    if (v || files.length) { $("#" + f).value = ""; trays[tk] = []; renderTray(tk); ask(v, files); }
+  });
+  $("#" + f).addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#" + id).requestSubmit(); } });
+  $("#" + f).addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 220) + "px"; });
+}
+
+/* ── lead gate ────────────────────────────────────────────────────────── */
+function openLead() { $("#leadModal").classList.add("on"); setTimeout(() => $("#leadForm [name=name]").focus(), 50); }
+$("#leadCancel").onclick = () => { $("#leadModal").classList.remove("on"); pending = null; };
+$("#leadModal").addEventListener("keydown", (e) => { if (e.key === "Escape") $("#leadCancel").click(); });
+$("#leadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)); f.consent = !!e.target.consent.checked;
+  const err = (m) => { $("#leadErr").textContent = m; };
+  if ((f.name || "").trim().length < 2) return err("Please enter your full name.");
+  if ((f.org || "").trim().length < 2) return err("Please enter your organisation.");
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(f.email || "")) return err("Please enter a valid e-mail address.");
+  if ((f.phone || "").replace(/\D/g, "").length < 8) return err("Please enter a valid phone number.");
+  if (!f.consent) return err("Please accept the notice so we can process your request.");
+  err(""); $("#leadSubmit").disabled = true; $("#leadSubmit").textContent = "Starting…";
+  const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_")));
+  try {
+    if (PREVIEW) sessionId = "preview-" + Date.now();
+    else {
+      const r = await fetch(API + "/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, page: location.href, utm }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || "Could not start the session.");
+      sessionId = j.sessionId;
+    }
+    store.set("sy_session", sessionId); store.set("sy_name", f.name);
+    if (f.role) setPersona({ key: f.role, label: PERSONAS.find((p) => p[0] === f.role)[1], confidence: 1, signals: ["You told us"] });
+    $("#leadModal").classList.remove("on");
+    const q = pending; pending = null; if (q) ask(q.text, q.files);
+  } catch (ex) { err(ex.message); }
+  finally { $("#leadSubmit").disabled = false; $("#leadSubmit").textContent = "Start my research"; }
+});
+
+/* ── conversation ─────────────────────────────────────────────────────── */
+function showWorkspace() {
+  const ws = $("#workspace"); if (!ws.classList.contains("on")) { ws.classList.add("on"); }
+}
+let restoring = false;
+const hist = (() => { try { return JSON.parse(store.get("sy_hist") || "[]"); } catch { return []; } })();
+function saveHist() { try { store.set("sy_hist", JSON.stringify(hist.slice(-30))); } catch { hist.splice(0, Math.max(1, hist.length - 10)); try { store.set("sy_hist", JSON.stringify(hist)); } catch {} } }
+function addUser(text, files = []) {
+  if (!restoring) { hist.push({ t: "u", text, files: files.map(({ name, size, kind }) => ({ name, size, kind })) }); saveHist(); }
+  const chips = files.length ? `<div class="ufiles">${files.map(fileChip).join("")}</div>` : "";
+  $("#thread").insertAdjacentHTML("beforeend", `<div style="align-self:flex-end;max-width:78%">${chips}${text ? `<div class="msg-u" style="max-width:100%">${esc(text)}</div>` : ""}</div>`);
+}
+function addThinking() {
+  const el = document.createElement("div"); el.className = "msg-a";
+  el.innerHTML = `<div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b></div><div class="thinking"><span class="dots"><span></span><span></span><span></span></span><span class="tt">Thinking it through…</span></div>`;
+  $("#thread").appendChild(el); el.scrollIntoView({ behavior: "smooth", block: "start" }); return el;
+}
+
+async function ask(text, files = []) {
+  if (busy) return toast("Still researching your last question…");
+  if (!sessionId) { pending = { text, files }; return openLead(); }
+  showWorkspace(); addUser(text, files); const ph = addThinking(); resetSteps();
+  if (files.length) $(".tt", ph).textContent = `Reading your file${files.length > 1 ? "s" : ""}…`;
+  busy = true; setBusy(true);
+  const attachments = files.map(({ name, kind, mediaType, size, data, text: t, sourceType }) => ({ name, kind, mediaType, size, data, text: t, sourceType }));
+  await stream("/api/agent", { sessionId, message: text, attachments }, ph, text || "Analyse the attached files");
+  busy = false; setBusy(false);
+}
+function setBusy(b) { document.querySelectorAll(".send").forEach((x) => (x.disabled = b)); }
+
+async function stream(path, body, holder, questionText) {
+  const handlers = {
+    step: (d) => upsertStep(d), profile: (d) => { if (d.persona) setPersona(d.persona); if (d.context) setContext(d.context); const t = $(".tt", holder); if (t && d.intentLabel) t.textContent = `Looking into ${d.intentLabel.split(" (")[0].toLowerCase()}…`; },
+    answer: (d) => renderAnswer(holder, d, questionText), error: (d) => { holder.innerHTML = `<div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b></div><p>${esc(d.message)}</p><p class="muted">You can also reach us on <a href="https://wa.me/919967303104">WhatsApp</a> or <a href="tel:+919967303104">+91 99673 03104</a>.</p>`; },
+  };
+  if (PREVIEW) return mock(path, body, handlers);
+  try {
+    const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (r.status === 401) { sessionId = null; store.set("sy_session", ""); holder.remove(); pending = { text: questionText, files: body.attachments || [] }; return openLead(); }
+    if (!r.ok || !r.body) { const j = await r.json().catch(() => ({})); return handlers.error({ message: j.error || "Something went wrong. Please try again." }); }
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const ev = (chunk.match(/^event: (.*)$/m) || [])[1], data = (chunk.match(/^data: (.*)$/m) || [])[1];
+        if (ev && data && handlers[ev]) try { handlers[ev](JSON.parse(data)); } catch (e) { console.error(e); }
+      }
+    }
+  } catch (e) { handlers.error({ message: "Connection interrupted. Please try again." }); }
+}
+
+/* ── rendering ────────────────────────────────────────────────────────── */
+/* Built-in Markdown renderer: escapes ALL input first, then adds a safe subset of
+   formatting (headings, bold/italic, lists, tables, quotes, code, https links).
+   No external libraries, so no CDN dependency and no HTML injection from model output. */
+function inline(t) {
+  let h = esc(t);
+  h = h.replace(/`([^`]+)`/g, "<code>$1</code>")
+       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[\s(])_([^_]+)_(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
+       .replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
+       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return h;
+}
+function renderMD(src) {
+  const L = String(src || "").replace(/\r/g, "").split("\n"); const out = []; let i = 0;
+  const isRow = (l) => /^\s*\|.*\|\s*$/.test(l), cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { const buf = []; i++; while (i < L.length && !/^```/.test(L[i])) buf.push(L[i++]); i++; out.push(`<pre><code>${esc(buf.join("\n"))}</code></pre>`); continue; }
+    if (isRow(l) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+      const head = cells(l); i += 2; const rows = [];
+      while (i < L.length && isRow(L[i])) rows.push(cells(L[i++]));
+      out.push(`<table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`); continue;
+    }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { const n = m[1].length <= 2 ? 2 : m[1].length === 3 ? 3 : 4; out.push(`<h${n}>${inline(m[2])}</h${n}>`); i++; continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { out.push("<hr>"); i++; continue; }
+    if (/^>\s?/.test(l)) { const b = []; while (i < L.length && /^>\s?/.test(L[i])) b.push(L[i++].replace(/^>\s?/, "")); out.push(`<blockquote>${inline(b.join(" "))}</blockquote>`); continue; }
+    if (/^\s*([-*•])\s+/.test(l)) { const it = []; while (i < L.length && /^\s*([-*•])\s+/.test(L[i])) it.push(L[i++].replace(/^\s*[-*•]\s+/, "")); out.push(`<ul>${it.map((x) => `<li>${inline(x)}</li>`).join("")}</ul>`); continue; }
+    if (/^\s*\d+[.)]\s+/.test(l)) { const it = []; while (i < L.length && /^\s*\d+[.)]\s+/.test(L[i])) it.push(L[i++].replace(/^\s*\d+[.)]\s+/, "")); out.push(`<ol>${it.map((x) => `<li>${inline(x)}</li>`).join("")}</ol>`); continue; }
+    if (!l.trim()) { i++; continue; }
+    const p = []; while (i < L.length && L[i].trim() && !/^(#{1,4}\s|```|>|\s*[-*•]\s|\s*\d+[.)]\s)/.test(L[i]) && !isRow(L[i])) p.push(L[i++]);
+    if (!p.length) p.push(L[i++]);
+    out.push(`<p>${p.map((ln, k) => (k && /^\s*\*\*[^*]+:?\*\*/.test(ln) ? "<br>" : k ? " " : "") + inline(ln)).join("")}</p>`);
+  }
+  return out.join("");
+}
+function md(text, sources) {
+  return renderMD(text).replace(/\[(\d{1,2})\](?![(\]])/g, (m, n) => { const s = sources[n - 1]; return s ? `<sup class="cite"><a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}">${n}</a></sup>` : m; });
+}
+
+function renderAnswer(holder, d, questionText) {
+  answers.set(d.messageId, { markdown: d.markdown, sources: d.sources, questionText });
+  if (!restoring) { hist.push({ t: "a", d, q: questionText }); saveHist(); }
+  const modeTag = { discovery: ["Understanding your needs", "amber"], analysis: ["Recommendation", "red"], offering: ["Sylestal offering", "red"], learning: ["Explainer", ""] }[d.mode] || ["Answer", ""];
+  holder.className = "msg-a" + (d.revisionOf ? " v2" : "");
+  holder.dataset.id = d.messageId;
+  holder.innerHTML = `
+    <div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b><span class="tag ${modeTag[1]}">${modeTag[0]}</span>
+      ${d.revisionOf ? '<span class="tag red">Improved answer</span>' : ""}<span class="tag">Confidence: ${esc(d.confidence || "medium")}</span>
+      ${d.sources?.length ? `<span class="tag">${d.sources.length} sources</span>` : ""}</div>
+    <div class="md">${md(d.markdown, d.sources || [])}</div>
+    ${d.questions?.length ? questionsHTML(d.questions, d.messageId) : ""}
+    ${d.showOffering && d.solution ? offeringHTML(d.solution) : ""}
+    ${d.sources?.length ? `<details class="srcs"><summary>Sources & evidence (${d.sources.length})</summary><ol>${d.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <small>· ${esc(s.provider || "")}${s.date ? " · " + esc(String(s.date).slice(0, 16)) : ""}</small></li>`).join("")}</ol></details>` : ""}
+    <div class="acts">
+      <button class="ib" data-fb="up" title="Helpful"><svg><use href="#i-up"/></svg>Helpful</button>
+      <button class="ib" data-fb="down" title="Not helpful"><svg><use href="#i-down"/></svg>Needs a better answer</button>
+      <button class="ib" data-act="copy"><svg><use href="#i-copy"/></svg>Copy</button>
+      <button class="ib" data-act="email"><svg><use href="#i-mail"/></svg>E-mail me this</button>
+    </div>`;
+  if (d.booking) $("#bookBtn").href = d.booking;
+  if (d.context) setContext(d.context);
+  if (d.solution) $("#nextCard h4").textContent = `Talk to a ${d.solution.label.split(" (")[0]} specialist`;
+  wireAnswer(holder, d);
+  if (d.showOffering && d.solution && d.mode === "offering" && !restoring) startRedirect(holder, d.solution.url);
+}
+
+function questionsHTML(qs, mid) {
+  return `<div class="qs" data-mid="${mid}">${qs.map((q) => `<div class="q" data-question="${esc(q.question)}" data-multi="${q.multi ? 1 : 0}">
+    <b>${esc(q.question)}</b>${q.why ? `<small>${esc(q.why)}</small>` : ""}
+    <div class="opts">${(q.options || []).map((o) => `<button type="button" class="opt">${esc(o)}</button>`).join("")}</div>
+    <input placeholder="Or type your answer…" aria-label="Your answer"></div>`).join("")}
+    <div class="qsend"><button type="button" class="btn btn-g" data-act="skipq">Skip, show options now</button><button type="button" class="btn btn-p" data-act="sendq">Send my answers</button></div></div>`;
+}
+function offeringHTML(s) {
+  return `<div class="offer"><div><b>${esc(s.label)}</b><small>See how Sylestal Digital delivers this, or send an inquiry.</small><div class="redir"></div></div>
+    <a class="btn btn-p" href="${esc(s.url)}">Open solution page</a><a class="btn btn-g" href="${esc(s.inquiry)}">Inquire</a></div>`;
+}
+function startRedirect(holder, url) {
+  if (document.documentElement.classList.contains("embed")) return;   // in Airo the "Open solution page" button is used instead
+  let n = 6; const el = $(".redir", holder); if (!el) return;
+  const t = setInterval(() => { el.innerHTML = `Taking you there in ${n}s · <a href="#" class="stopr">stay here</a>`; if (n-- <= 0) { clearInterval(t); location.href = url; } }, 1000);
+  el.addEventListener("click", (e) => { if (e.target.classList.contains("stopr")) { e.preventDefault(); clearInterval(t); el.textContent = ""; } });
+}
+
+function wireAnswer(holder, d) {
+  holder.addEventListener("click", async (e) => {
+    const opt = e.target.closest(".opt");
+    if (opt) { const q = opt.closest(".q, .fb"); if (q && q.classList.contains("q") && q.dataset.multi !== "1") q.querySelectorAll(".opt").forEach((o) => o !== opt && o.classList.remove("sel")); opt.classList.toggle("sel"); return; }
+    const a = e.target.closest("[data-act],[data-fb]"); if (!a) return;
+    if (a.dataset.act === "sendq" || a.dataset.act === "skipq") {
+      if (a.dataset.act === "skipq") return ask("Skip the questions for now. Give me the full options analysis with your stated assumptions.");
+      const lines = [...holder.querySelectorAll(".q")].map((q) => { const sel = [...q.querySelectorAll(".opt.sel")].map((o) => o.textContent); const typed = $("input", q).value.trim(); const v = [...sel, typed].filter(Boolean).join(", "); return v ? `• ${q.dataset.question} → ${v}` : null; }).filter(Boolean);
+      if (!lines.length) return toast("Pick or type at least one answer.");
+      return ask("My answers:\n" + lines.join("\n"));
+    }
+    if (a.dataset.act === "copy") { navigator.clipboard?.writeText(d.markdown).then(() => toast("Copied")); return; }
+    if (a.dataset.act === "email") {
+      if (PREVIEW) return toast("In live mode this e-mails the analysis to you.");
+      const r = await fetch(API + "/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId, messageId: d.messageId }) });
+      return toast(r.ok ? "Sent to your inbox" : "Couldn't send right now");
+    }
+    if (a.dataset.fb === "up") {
+      holder.querySelectorAll("[data-fb]").forEach((b) => b.classList.remove("on-up", "on-down")); a.classList.add("on-up");
+      if (!PREVIEW) fetch(API + "/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId, messageId: d.messageId, rating: "up" }) });
+      return toast("Thanks, that helps us improve");
+    }
+    if (a.dataset.fb === "down") {
+      holder.querySelectorAll("[data-fb]").forEach((b) => b.classList.remove("on-up", "on-down")); a.classList.add("on-down");
+      if ($(".fb", holder)) return;
+      const reasons = ["Not accurate", "Too generic", "Doesn't fit my situation", "Missing options or providers", "Need cost / budget view", "Outdated information", "Too long", "Too technical"];
+      a.closest(".acts").insertAdjacentHTML("afterend", `<div class="fb"><b>What should be better?</b><div class="opts">${reasons.map((r) => `<button type="button" class="opt">${r}</button>`).join("")}</div>
+        <textarea placeholder="Tell us what you expected (optional)…"></textarea><div class="qsend"><button type="button" class="btn btn-p" data-act="reanalyse">Re-analyse with deeper research</button></div></div>`);
+      return;
+    }
+    if (a.dataset.act === "reanalyse") {
+      if (busy) return toast("Still working…");
+      const fb = $(".fb", holder); const reason = [...fb.querySelectorAll(".opt.sel")].map((o) => o.textContent).join(", "); const comment = $("textarea", fb).value.trim();
+      fb.remove(); const ph = addThinking(); $(".tt", ph).textContent = "Taking a second, deeper look…"; resetSteps();
+      busy = true; setBusy(true);
+      await stream("/api/feedback", { sessionId, messageId: d.messageId, rating: "down", reason, comment }, ph, answers.get(d.messageId)?.questionText);
+      busy = false; setBusy(false);
+    }
+  });
+}
+
+/* ── attachments: images, PDF, Word, Excel, PowerPoint, CSV/text ───────── */
+const MAX_FILES = 5, MB = 1024 * 1024;
+const fmtSize = (n) => n > MB ? (n / MB).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+const extOf = (n) => (n.split(".").pop() || "").toLowerCase();
+function fileChip(f, i, tk) {
+  const thumb = f.thumb ? `<img src="${f.thumb}" alt="">` : `<span class="fi">${esc(extOf(f.name).slice(0, 4))}</span>`;
+  return `<div class="fchip${f.busy ? " busy" : ""}">${thumb}<span>${esc(f.name)}<small>${f.busy ? "Preparing…" : fmtSize(f.size)}</small></span>${tk ? `<button type="button" class="x" data-rm="${tk}:${i}" aria-label="Remove ${esc(f.name)}">×</button>` : ""}</div>`;
+}
+function renderTray(tk) { $("#tray-" + tk).innerHTML = trays[tk].map((f, i) => fileChip(f, i, tk)).join(""); }
+let attachTarget = "hero";
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-attach]"); if (a) { attachTarget = a.dataset.attach; $("#fileInput").click(); return; }
+  const rm = e.target.closest("[data-rm]"); if (rm) { const [tk, i] = rm.dataset.rm.split(":"); trays[tk].splice(+i, 1); renderTray(tk); }
+});
+$("#fileInput").addEventListener("change", (e) => { addFiles(attachTarget, e.target.files); e.target.value = ""; });
+for (const [el, tk] of [["#heroForm", "hero"], ["#compForm", "comp"]]) {
+  const node = $(el);
+  node.addEventListener("dragover", (e) => { e.preventDefault(); node.classList.add("drag"); });
+  node.addEventListener("dragleave", () => node.classList.remove("drag"));
+  node.addEventListener("drop", (e) => { e.preventDefault(); node.classList.remove("drag"); addFiles(tk, e.dataTransfer.files); });
+  node.addEventListener("paste", (e) => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(tk, e.clipboardData.files); } });
+}
+async function addFiles(tk, list) {
+  for (const file of [...list]) {
+    if (trays[tk].length >= MAX_FILES) { toast(`Up to ${MAX_FILES} files per question`); break; }
+    const entry = { name: file.name || "pasted-image.png", size: file.size, busy: true };
+    trays[tk].push(entry); renderTray(tk);
+    try { Object.assign(entry, await prepareFile(file), { busy: false }); }
+    catch (err) { trays[tk].splice(trays[tk].indexOf(entry), 1); toast(`${entry.name}: ${err.message}`); }
+    renderTray(tk);
+  }
+}
+const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+async function prepareFile(file) {
+  const ext = extOf(file.name || ""), type = file.type || "";
+  if (type.startsWith("image/")) {
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(type)) throw new Error("use PNG, JPG, WEBP or GIF");
+    const img = await createImageBitmap(file); const scale = Math.min(1, 1568 / Math.max(img.width, img.height));
+    let blob = file, mediaType = type;
+    if (scale < 1 || file.size > 1.5 * MB || type === "image/gif") {               // downscale for speed and cost; keeps text readable
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88)); mediaType = "image/jpeg";
+    }
+    if (blob.size > 5 * MB) throw new Error("image is too large (max 5 MB)");
+    return { kind: "image", mediaType, size: blob.size, data: await toB64(blob), thumb: URL.createObjectURL(blob) };
+  }
+  if (ext === "pdf" || type === "application/pdf") {
+    if (file.size > 20 * MB) throw new Error("PDF is too large (max 20 MB)");
+    return { kind: "pdf", mediaType: "application/pdf", size: file.size, data: await toB64(file) };
+  }
+  if (["docx", "xlsx", "pptx"].includes(ext)) {
+    if (file.size > 20 * MB) throw new Error("file is too large (max 20 MB)");
+    const text = ext === "docx" ? await docxText(file) : ext === "xlsx" ? await xlsxText(file) : await pptxText(file);
+    if (!text.trim()) throw new Error("no readable text found");
+    return { kind: "text", sourceType: ext, mediaType: file.type || "application/octet-stream", size: file.size, text: text.slice(0, 150000), data: await toB64(file) };
+  }
+  if (["csv", "txt", "md", "json", "xml", "log", "html"].includes(ext) || type.startsWith("text/")) {
+    if (file.size > 5 * MB) throw new Error("text file is too large (max 5 MB)");
+    return { kind: "text", sourceType: ext, mediaType: type || "text/plain", size: file.size, text: (await file.text()).slice(0, 150000) };
+  }
+  if (["doc", "xls", "ppt"].includes(ext)) throw new Error("please save as .docx / .xlsx / .pptx or PDF");
+  throw new Error("unsupported file type");
+}
+/* Minimal ZIP reader for Office files, using the browser's built-in DecompressionStream */
+async function unzip(file, keep) {
+  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer), td = new TextDecoder();
+  let eocd = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("file looks damaged");
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true); const out = {};
+  for (let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = td.decode(buf.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (!keep(name)) continue;
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), raw = buf.subarray(start, start + csize);
+    out[name] = method === 0 ? td.decode(raw) : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  }
+  return out;
+}
+const xmlText = (x) => x.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+const byNum = (a, b) => (+(a.match(/(\d+)\.xml$/) || [0, 0])[1]) - (+(b.match(/(\d+)\.xml$/) || [0, 0])[1]);
+async function docxText(file) {
+  const f = await unzip(file, (n) => n === "word/document.xml" || /^word\/(header|footer|footnotes)\d*\.xml$/.test(n));
+  const conv = (x) => xmlText(x.replace(/<w:tab\/>/g, "\t").replace(/<w:br[^>]*\/>/g, "\n").replace(/<\/w:p>\s*<\/w:tc>/g, " | ").replace(/<\/w:tc>/g, " | ").replace(/<\/w:tr>/g, "\n").replace(/<\/w:p>/g, "\n"));
+  return [f["word/document.xml"], ...Object.keys(f).filter((k) => k !== "word/document.xml").map((k) => f[k])].filter(Boolean).map(conv).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+async function xlsxText(file) {
+  const f = await unzip(file, (n) => n === "xl/sharedStrings.xml" || n === "xl/workbook.xml" || /^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+  const shared = [...(f["xl/sharedStrings.xml"] || "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => xmlText(m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, "")));
+  const names = [...(f["xl/workbook.xml"] || "").matchAll(/<sheet [^>]*name="([^"]+)"/g)].map((m) => xmlText(m[1]));
+  const colIdx = (ref) => { let c = 0; for (const ch of ref.replace(/\d+/g, "")) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
+  return Object.keys(f).filter((k) => k.includes("worksheets/")).sort(byNum).map((k, si) => {
+    const rows = [...f[k].matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].slice(0, 3000).map((r) => {
+      const cells = [];
+      for (const c of r[1].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const ref = (c[1].match(/r="([A-Z]+\d+)"/) || [])[1], t = (c[1].match(/t="(\w+)"/) || [])[1];
+        const v = ((c[2] || "").match(/<v>([\s\S]*?)<\/v>/) || [])[1], is = ((c[2] || "").match(/<is>([\s\S]*?)<\/is>/) || [])[1];
+        const val = t === "s" ? shared[+v] : is ? xmlText(is) : v != null ? xmlText(v) : "";
+        cells[ref ? colIdx(ref) : cells.length] = val;
+      }
+      return Array.from(cells, (x) => x ?? "").join(" | ");
+    }).filter((l) => l.replace(/[| ]/g, ""));
+    return `## Sheet: ${names[si] || "Sheet" + (si + 1)}\n${rows.join("\n")}`;
+  }).join("\n\n");
+}
+async function pptxText(file) {
+  const f = await unzip(file, (n) => /^ppt\/(slides\/slide|notesSlides\/notesSlide)\d+\.xml$/.test(n));
+  return Object.keys(f).filter((k) => k.includes("slides/slide")).sort(byNum).map((k, i) => {
+    const body = f[k].split(/<\/a:p>/).map((pp) => [...pp.matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map((m) => xmlText(m[1])).join("")).filter(Boolean).join("\n");
+    const nk = `ppt/notesSlides/notesSlide${k.match(/(\d+)\.xml$/)[1]}.xml`;
+    const notes = f[nk] ? [...f[nk].matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map((m) => xmlText(m[1])).join(" ") : "";
+    return `## Slide ${i + 1}\n${body}${notes ? `\nNotes: ${notes}` : ""}`;
+  }).join("\n\n");
+}
+
+/* ── side panel ───────────────────────────────────────────────────────── */
+function setPersona(p) {
+  try { store.set("sy_persona", JSON.stringify(p)); } catch {}
+  $("#pLabel").textContent = p.label; $("#pIc").textContent = p.label.split(/[ /]/)[0].slice(0, 3).toUpperCase();
+  $("#pBar").style.width = Math.round((p.confidence || 0) * 100) + "%";
+  $("#pSig").textContent = p.overridden || p.signals?.[0] === "You told us" ? "You told us" : `${Math.round((p.confidence || 0) * 100)}% confident${p.signals?.length ? " · " + p.signals.slice(0, 2).join(", ") : ""}`;
+}
+$("#pSel").addEventListener("change", async (e) => {
+  const k = e.target.value; if (!k) return; const label = PERSONAS.find((p) => p[0] === k)[1];
+  setPersona({ key: k, label, confidence: 1, signals: ["You told us"] }); e.target.value = "";
+  if (!PREVIEW && sessionId) await fetch(API + "/api/persona", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId, persona: k }) });
+  toast(`Answers will now be tailored for a ${label}`);
+});
+function setContext(c) {
+  const e = Object.entries(c || {}).filter(([, v]) => v); if (!e.length) return;
+  try { store.set("sy_ctx", JSON.stringify(c)); } catch {}
+  if (!$("#ctx")) return;                 // context is captured for the analysis but not displayed
+  $("#ctx").innerHTML = e.map(([k, v]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${esc(v)}</dd>`).join("");
+}
+/* Agent activity is processed but not shown to visitors. */
+function resetSteps() {}
+function upsertStep() {}
+function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(t._t); t._t = setTimeout(() => (t.style.display = "none"), 2600); }
+
+/* ── news ─────────────────────────────────────────────────────────────── */
+const NCATS = [["all", "All"], ["ai", "AI"], ["security", "IT Security"], ["database", "Database"], ["dpdp", "DPDP"], ["itlaw", "IT Law"], ["tech", "Tech"]];
+$("#newsTabs").innerHTML = NCATS.map(([k, l], i) => `<button class="tab${i ? "" : " on"}" data-cat="${k}">${l}</button>`).join("");
+$("#newsTabs").addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (!b) return; document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t === b)); loadNews(b.dataset.cat); });
+async function loadNews(cat = "all") {
+  const g = $("#newsGrid");
+  if (PREVIEW) { g.innerHTML = `<div class="empty" style="grid-column:1/-1">Live headlines from Google News, ETCIO, ETCISO, MediaNama, The Hacker News and more appear here once the API is connected.</div>`; return; }
+  g.innerHTML = `<div class="empty">Loading live news…</div>`;
+  try {
+    const { items } = await (await fetch(`${API}/api/news?cat=${cat}`)).json();
+    g.innerHTML = (items || []).slice(0, 9).map((n) => `<article class="ni"><small>${esc(n.source)}${n.date ? " · " + esc(new Date(n.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })) : ""}</small>
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><button class="ask" data-q="${esc("What does this mean for organisations like mine: " + n.title)}">Ask the AI what this means for you →</button></article>`).join("") || `<div class="empty">No stories right now.</div>`;
+  } catch { g.innerHTML = `<div class="empty">News is temporarily unavailable. <a href="${SITE}/news">See all news</a></div>`; }
+}
+loadNews();
+
+/* ── navigation: Home tab / logo / Back to home / New conversation ────── */
+const onHomePage = () => location.protocol === "file:" || /^(www\.)?sylestaldigital\.com$/.test(location.hostname) && /^\/?$/.test(location.pathname) || location.hostname === "localhost";
+function goHome() { $("#menu").classList.remove("open"); window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => $("#heroInput").focus({ preventScroll: true }), 500); }
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-home]");
+  if (h && onHomePage()) { e.preventDefault(); goHome(); return; }
+  const g = e.target.closest("[data-act-global]"); if (!g) return;
+  if (g.dataset.actGlobal === "home") goHome();
+  if (g.dataset.actGlobal === "new") {
+    if (busy) return toast("Please wait for the current answer…");
+    hist.length = 0; saveHist(); answers.clear(); $("#thread").innerHTML = "";
+    try { store.set("sy_ctx", ""); } catch {}
+    $("#workspace").classList.remove("on"); goHome(); toast("Started a new conversation");
+  }
+});
+addEventListener("scroll", () => { $("#toTop").style.display = scrollY > 900 ? "inline-flex" : "none"; }, { passive: true });
+
+/* ── restore the conversation after visiting another page and coming back ── */
+if (sessionId && hist.length) {
+  restoring = true; showWorkspace();
+  for (const m of hist) {
+    if (m.t === "u") addUser(m.text, m.files || []);
+    else { const el = document.createElement("div"); $("#thread").appendChild(el); renderAnswer(el, m.d, m.q); }
+  }
+  try { const pp = JSON.parse(store.get("sy_persona") || "null"); if (pp) setPersona(pp); const cc = JSON.parse(store.get("sy_ctx") || "null"); if (cc) setContext(cc); } catch {}
+  restoring = false;
+}
+
+/* ── session end → transcript e-mail to sales ─────────────────────────── */
+addEventListener("pagehide", () => { if (!PREVIEW && sessionId) navigator.sendBeacon?.(API + "/api/session/end", new Blob([JSON.stringify({ sessionId })], { type: "text/plain" })); });
+
+/* ── preview-mode simulator (no API calls) ────────────────────────────── */
+let mockTurn = 0;
+function mock(path, body, H) {
+  const isDC = /data ?cent|colo|rack|dc\b/i.test(JSON.stringify(body)) || mockTurn > 0;
+  const feedback = path === "/api/feedback";
+  const stepsList = [["profile", "Understanding your question & role"], ["Claude · web research", "Claude · web research"], ["ChatGPT · web research", "ChatGPT · web research"], ["Google & search APIs", "Google & search APIs"], ["Live news (30 days)", "Live news (30 days)"], ["sylestaldigital.com", "sylestaldigital.com"], ["analyst", feedback || mockTurn ? "Analysing & reasoning across sources" : "Preparing smart questions"]];
+  if (feedback || mockTurn) stepsList.push(["critic", "Cross-checking with a second AI model"]);
+  if (body.attachments?.length) stepsList.unshift(["files", `Reading ${body.attachments.length} file(s): ${body.attachments.map((a) => a.name).join(", ")}`.slice(0, 90)]);
+  return new Promise((res) => {
+    let t = 0;
+    stepsList.forEach(([id, label], i) => { setTimeout(() => H.step({ id, label, status: "running" }), (t += 250)); setTimeout(() => H.step({ id, label, status: "done", detail: i ? `${4 + i * 2} sources · ${(1.2 + i * .7).toFixed(1)}s` : "Data Centre & Colocation · evaluating options" }), t + 700 + i * 180); });
+    setTimeout(() => H.profile({ persona: { label: mockTurn ? "CIO / IT Head" : "CIO / IT Head", confidence: mockTurn ? .82 : .64, signals: ["migration from server room", "BFSI organisation"] }, intentLabel: "Data Centre & Colocation (India)",
+      context: mockTurn ? { location: "Mumbai primary, DR outside Mumbai", current_setup: "On-prem server room", scale: "10–20 racks, 6–8 kW", timeline: "3–6 months", compliance: "RBI" } : { industry: "Financial services" } }), 600);
+    setTimeout(() => {
+      const r = body.attachments?.length ? MOCK.files(body.attachments, body.message) : !isDC ? MOCK.generic(body.message || "") : (feedback ? MOCK.dcV2 : mockTurn === 0 ? MOCK.dcDiscovery : MOCK.dcAnalysis);
+      H.answer({ messageId: "m" + Date.now(), ...r, revisionOf: feedback ? body.messageId : null, solution: { key: "data_centre", label: "Data Centre & Colocation (India)", url: SITE + "/ai-infrastructure", inquiry: SITE + "/inquiry?service=ai" } });
+      if (!feedback) mockTurn++; res();
+    }, t + 2600);
+  });
+}
+const PS = [{ title: "Sylestal Digital — AI Infrastructure", url: SITE + "/ai-infrastructure", provider: "Sylestal knowledge" }, { title: "Uptime Institute — Tier Classification System", url: "https://uptimeinstitute.com/tiers", provider: "Google" }, { title: "Sylestal Digital — News", url: SITE + "/news", provider: "News" }];
+const PS_DC = [
+  { title: "Sylestal Digital — AI Infrastructure & data centre advisory", url: SITE + "/ai-infrastructure", provider: "Sylestal knowledge" },
+  { title: "Data centre industry in India — Wikipedia", url: "https://en.wikipedia.org/wiki/Data_centre_industry_in_India", provider: "Google" },
+  { title: "Top 10 data center providers in India to watch in 2026 — Trade Brains", url: "https://tradebrains.in/top-10-data-center-providers-in-india-to-watch-in-2026/", provider: "Google" },
+  { title: "Mumbai data centers — Data Center Map", url: "https://www.datacentermap.com/india/mumbai/", provider: "Google" },
+  { title: "Mumbai data center market — Baxtel", url: "https://baxtel.com/regions/mumbai", provider: "Google" },
+  { title: "India data center market — Baxtel", url: "https://baxtel.com/data-center/india-bharata", provider: "Google" },
+  { title: "The top data centre operators in India — Analytics India Magazine", url: "https://analyticsindiamag.com/the-top-data-centre-operators-in-india/", provider: "Google" },
+  { title: "India data center list — Mordor Intelligence (Nov 2026)", url: "https://www.mordorintelligence.com/dci/india-data-center-list", provider: "Google" },
+  { title: "RBI — Managing Risks in Outsourcing Directions, 2025 (28 Nov 2025)", url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12967", provider: "Google" },
+];
+const MOCK = {
+  dcDiscovery: { mode: "discovery", confidence: "medium", sources: PS, markdown:
+`**Snapshot:** India's colocation market is concentrated in Mumbai/Navi Mumbai and Chennai, with Hyderabad, Delhi NCR, Pune and Bengaluru growing fast. Providers differ most on location, power density, compliance track record and managed services, so the right shortlist depends heavily on your situation [1].
+
+To give you a shortlist with reasoning rather than a generic list, I need a few details. Pick what fits, or type your own answer.`,
+    questions: [
+      { id: "q1", question: "Where must the primary site be, and do you need a DR site?", why: "Drives which campuses qualify and RBI DR expectations.", options: ["Mumbai / Navi Mumbai", "Chennai", "Hyderabad", "Delhi NCR", "Pune", "Need DR in a different zone"], multi: true },
+      { id: "q2", question: "What do you run today?", options: ["On-prem server room", "Existing colocation", "Hyperscaler cloud", "Hybrid"] },
+      { id: "q3", question: "How many racks, and what power per rack?", why: "AI/GPU racks often need 30 kW+ and liquid cooling.", options: ["1–5 racks", "5–20 racks", "20–50 racks", "50+ racks", "Some GPU racks (30 kW+)"], multi: true },
+      { id: "q4", question: "Which regulations or certifications apply?", options: ["RBI", "SEBI", "IRDAI", "CERT-In", "PCI-DSS", "ISO 27001", "Uptime Tier III/IV"], multi: true },
+      { id: "q5", question: "Timeline and budget model?", options: ["Within 3 months", "3–6 months", "6–12 months", "Opex (monthly)", "Capex", "Through a tender / GeM"], multi: true },
+    ] },
+  dcAnalysis: { mode: "analysis", confidence: "medium", showOffering: false, sources: PS_DC, markdown:
+`## Quick take
+- **Answer:** put primary in a carrier-neutral Tier III campus in Mumbai/Navi Mumbai and DR in a different metro (Chennai is the natural pair) — ideally with one operator that runs both, so one contract, one SLA framework and one RBI audit trail cover both sites.
+- **Top recommendation:** run a short RFI with **STT GDC, NTT DATA and Sify** (all operate in both Mumbai and Chennai), with **Yotta** or **CtrlS** as a Navi Mumbai + North/South India alternative.
+- **Biggest risk:** signing on price per rack without contractual power-density headroom, DR test rights and an RBI-compliant exit clause.
+
+_Based on: Mumbai primary with DR outside Mumbai, moving from an on-prem server room, 10–20 racks at 6–8 kW, RBI-regulated, 3–6 months; budget not yet shared, so costs are shown as drivers rather than numbers._
+
+## How we evaluated
+Location & DR separation (15%) · RBI outsourcing, DR and exit readiness (15%) · BFSI track record & certifications (15%) · power/cooling headroom at 8 kW+ (10%) · carrier & cloud ecosystem (10%) · managed services/remote hands (10%) · commercials & escalation (15%) · ability to deliver in 3–6 months (10%).
+
+## Your options
+
+### Option 1 — One operator, Mumbai primary + Chennai DR
+**Candidates:** STT GDC India, NTT DATA, Sify Technologies.
+**Why it fits you:** Mumbai is India's largest data-centre market (around 44% of capacity) [2], and all three run campuses in both Mumbai and Chennai [3]. STT GDC has several carrier-neutral Mumbai and Navi Mumbai sites [5]; NTT DATA has multiple Mumbai campuses (Andheri East, Vikhroli, BSE Fort) [4].
+**Strengths:** single MSA and SLA, operator-managed interconnect between sites, simpler RBI audits and DR drills.
+**Watch-outs:** single-vendor dependency — RBI's 2025 outsourcing directions expect a documented DR plan and exit strategy [9].
+**Commercials:** usually the best-negotiated combined deal; ask for per-kW pricing on both sites and DR-site discounts.
+
+### Option 2 — Navi Mumbai campus primary + DR in another region
+**Candidates:** Yotta (NM1 Panvel primary; Greater Noida DR) [3][4], CtrlS (Mumbai with Hyderabad or Noida DR) [7].
+**Why it fits you:** very large campuses with expansion headroom — Yotta NM1 is designed for up to 7,200 racks [6] — useful if you expect GPU/AI racks later.
+**Strengths:** capacity on hand for a 3–6 month move; DR far from Mumbai's risk zone.
+**Watch-outs:** longer distance means asynchronous replication (check RPO); confirm which DR sites are live today versus planned [3][7].
+**Commercials:** competitive pricing on large campuses; negotiate cross-connect and bandwidth between regions.
+
+### Option 3 — Two operators: primary with one, DR with another
+**Candidates:** e.g. NTT DATA or STT GDC in Mumbai + Sify or CtrlS for DR.
+**Why it fits you:** removes single-provider concentration risk and gives a ready alternative under your RBI exit strategy [9].
+**Strengths:** strongest resilience and negotiating leverage.
+**Watch-outs:** two contracts and two audits; inter-site connectivity through a telco; more vendor management.
+**Commercials:** slightly higher total cost; strong leverage at renewal.
+
+### Option 4 — Colocation primary + DR on cloud (DRaaS)
+**Candidates:** Mumbai colocation primary + DR on an Indian cloud region or a sovereign cloud.
+**Why it fits you:** lowest DR capex — you pay mainly for storage and replication until you invoke DR.
+**Watch-outs:** RBI directions cover cloud usage as outsourcing [9]; core-banking vendor certification for cloud DR; recovery-time testing.
+**Commercials:** lowest steady-state DR cost; higher cost during a real invocation.
+
+## Side-by-side
+| Option | DR separation | RBI / exit readiness | 8 kW+ headroom | Speed (3–6 months) | Overall |
+|---|---|---|---|---|---|
+| 1. One operator, Mumbai + Chennai | ✅ | ✅ (single audit) | ✅ | ✅ | **Best fit** |
+| 2. Navi Mumbai campus + other region | ✅ | ✅ | ✅✅ | ✅ | Strong alternative |
+| 3. Two operators | ✅ | ✅✅ | ✅ | ⚠️ (two contracts) | Most resilient |
+| 4. Colo + cloud DR | ✅ | ⚠️ (cloud conditions) | — | ✅ | Lowest DR cost |
+
+## What the market says
+- Sify, STT GDC, CtrlS, Yotta, Nxtra, Web Werks and NTT all operate in Mumbai [2]; NTT and Sify each run around a dozen Mumbai facilities [5].
+- Published facility data shows average rack densities of roughly 4–10 kW across major Mumbai and Chennai halls [8] — 6–8 kW is mainstream, but **write 8 kW per rack (and a path to more) into the contract**.
+
+## Our recommendation
+1. **Option 1** — shortlist STT GDC, NTT DATA and Sify; pick the campus pair with the best BFSI references and DR-test terms.
+2. **Option 2** — if Yotta or CtrlS gives clearly better commercials or headroom for future GPU racks.
+3. **Option 4 for DR** — only if budget is the deciding factor and your core-banking vendor supports cloud DR.
+The ranking changes if you need synchronous replication (keep DR closer) or a single vendor is unacceptable to your board (go with Option 3).
+
+## Recommended plan
+- **Weeks 1–2:** finalise racks, kW, RPO/RTO and connectivity; issue a one-page RFI to 4–5 operators.
+- **Weeks 3–6:** site visits, RBI evidence review (BCP/DR, audit rights, exit), two BFSI reference calls each.
+- **Weeks 7–9:** commercial negotiation (per-kW vs per-rack, escalation cap, cross-connects, remote hands), then contract.
+- **Months 3–6:** build-out, migration in waves, full DR drill before go-live.
+
+## Risks & what to verify before you sign
+- Power-density ceiling and future GPU options · escalation caps · RBI inspection and audit rights · DR test frequency and evidence · exit and data-return clauses [9] · carrier diversity into the building.
+
+## How Sylestal Digital can help
+We run vendor-neutral evaluations: RFI, scoring, site visits, commercial benchmarking and migration planning. **Next step:** a 30-minute call to turn this into a scored shortlist with indicative quotes from the operators above.
+
+_Preview sample, checked against sources in December 2026. In live mode every fact is re-verified and cited at the time you ask._` },
+  dcV2: { mode: "analysis", confidence: "high", sources: PS_DC, markdown:
+`_Re-analysed based on your feedback: added a cost view and sharper provider-level differences._
+
+## Indicative cost view (preview)
+| Item | What drives it | What to ask for |
+|---|---|---|
+| Rack / kW charge | City, density, term | Price per kW **and** per rack, both |
+| Power | Metered vs bundled | PUE-linked billing, cap on tariff pass-through |
+| Cross-connects | Carriers, banks, clouds | One-time + monthly per cross-connect |
+| Remote hands | Hours/month | Included hours, then hourly rate |
+| Escalation | Annual % | Cap at a fixed % with CPI collar |
+
+In live mode the agent pulls current published pricing signals and recent deals from news, flags where numbers are unverified, and our team can share benchmarked quotes.
+
+## How Sylestal Digital can help
+We collect like-for-like quotes from shortlisted operators and benchmark them for you. **Next step:** share your rack and kW profile and we'll come back within one business day.` },
+  files: (atts, q) => ({ mode: "analysis", confidence: "medium", sources: PS, questions: [], markdown:
+`## What we found in your files
+${atts.map((a) => `- **${esc(a.name)}** (${a.kind === "image" ? "image" : a.kind === "pdf" ? "PDF" : (a.sourceType || "text").toUpperCase()}, ${fmtSize(a.size)})${a.kind === "text" ? ` — ${a.text.length.toLocaleString("en-IN")} characters of text extracted in your browser` : ""}`).join("\n")}
+
+_Preview mode: in live mode every page, table and picture is read, the key facts, requirements and risks are extracted and checked against today's market, and you get an answer to ${q ? `“${esc(q.slice(0, 120))}”` : "your question"} with citations. Files are stored securely with your enquiry._
+
+## What you'll get in live mode
+| For this kind of file | The agent will |
+|---|---|
+| RFP / tender / BOQ | Map every requirement, flag restrictive or ambiguous clauses, list compliant options |
+| Vendor quote / proposal | Benchmark price and specs against market evidence, spot missing items |
+| Audit or VAPT report | Prioritise findings, map to RBI / CERT-In / ISO 27001, propose a remediation plan |
+| Network diagram / rack photo | Explain the set-up, single points of failure and improvements |
+| Asset list (Excel) | Size the DC / cloud / e-waste requirement from the data |` }),
+  generic: (q) => ({ mode: "discovery", confidence: "medium", sources: PS, markdown:
+`**Preview mode.** In live mode, Sylestal Intelligence would now look into *“${esc(q.slice(0, 140))}”* properly, then either ask you a few questions that sharpen the answer or give you a full recommendation with sources.
+
+To see the complete journey (smart questions → options analysis → 👎 feedback → improved answer), ask about choosing a data centre, or click **Ask the AI** on the Data Centre card below.`, questions: [] }),
+};
+})();
+</script>
+</body>
+</html>
