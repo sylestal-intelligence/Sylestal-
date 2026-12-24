@@ -491,7 +491,9 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
 
   const L: string[] = [];
   L.push("## Quick answer");
-  if (lead) L.push(`${clip(lead.text, 400)}${lead.url ? ` ([${domainOf(lead.url) || "source"}](${lead.url}))` : ""}`);
+  const bullets = lead ? String(lead.text).split("\n").map((x: string) => x.trim()).filter((x: string) => /^[-*•]\s/.test(x)).slice(0, 5) : [];
+  if (lead && bullets.length >= 2) L.push(...bullets.map((b: string) => `- ${clip(b.replace(/^[-*•]\s/, ""), 200)}`), lead.url ? `Source: [${domainOf(lead.url)}](${lead.url})` : "");
+  else if (lead) L.push(`${clip(lead.text, 400)}${lead.url ? ` ([${domainOf(lead.url) || "source"}](${lead.url}))` : ""}`);
   else if (kbRel[0]) L.push(clip(kbRel[0].text, 400));
   else L.push("I couldn't find a direct answer in live search just now. The detailed AI analysis below can research it properly.");
   if (official.length) {
@@ -534,11 +536,20 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
   return out;
 }
 
+const PERSONA_RULES: [RegExp, PersonaKey][] = [[/\b(student|thesis|project report|assignment|college|university|learn)/i, "student"], [/\b(ciso|security head|soc|vapt|threat|siem)/i, "ciso"],
+  [/\b(dpo|privacy officer|legal|consent|data principal|grievance)/i, "dpo"], [/\b(cfo|budget|tco|roi|capex|opex|cost)/i, "cfo"], [/\b(procure|rfp|tender|gem portal|purchase|quotation|l1)/i, "procurement"],
+  [/\b(ceo|md|founder|board)\b/i, "ceo"], [/\b(cto|architect|architecture|latency|kubernetes|api)/i, "cto"], [/\b(cio|it head|roadmap|strategy)/i, "cio"], [/\b(it manager|admin|install|configure|steps)/i, "it_manager"]];
+
 async function runQuick(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit, note?: string) {
+  if (!s.persona?.overridden) {                                          // role from keywords, no AI
+    const k = PERSONA_RULES.find(([re]) => re.test(msg))?.[1];
+    if (k && (!s.persona || s.persona.confidence < 0.6)) { const d = PERSONAS.find((x) => x.key === k)!; s.persona = { key: k, label: d.label, confidence: 0.5, signals: ["keywords in question"] }; }
+  }
   emit("step", { id: "quick", label: "Searching Google, official sites and Sylestal knowledge", status: "running" });
   const qa = await quickAnswer(env, msg, s.intents.find((i) => i !== "general") as SolutionKey | undefined);
   emit("step", { id: "quick", label: "Searching Google, official sites and Sylestal knowledge", status: "done", detail: `${qa.sources.length} sources · ${(qa.ms / 1000).toFixed(1)}s` });
   const sol = solutionByKey(qa.intent);
+  emit("profile", { persona: s.persona, intent: qa.intent, intentLabel: sol.label, stage: "learning", context: s.context });
   if (qa.intent !== "general") s.intents = Array.from(new Set([...s.intents.filter((i) => i !== "general"), qa.intent]));
   const markdown = (note ? `> ${note}\n\n` : "") + qa.markdown;
   const messageId = uid();
