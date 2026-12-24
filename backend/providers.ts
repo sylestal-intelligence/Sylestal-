@@ -36,7 +36,10 @@ export interface Env {
   BOOKING_URL?: string;                    // Google Calendar appointment page / Calendly
   ALLOWED_ORIGINS?: string;                // comma list, e.g. https://www.sylestaldigital.com
   DEPTH?: "standard" | "deep";             // deep = always run the cross-model critic
-  MAX_TURNS_PER_SESSION?: string;          // default 25
+  MAX_TURNS_PER_SESSION?: string;          // default 15
+  MAX_QUESTIONS_PER_IP_HOUR?: string;      // default 10 (spend guard)
+  MAX_QUESTIONS_PER_IP_DAY?: string;       // default 25
+  MAX_QUESTIONS_PER_DAY?: string;          // default 300, whole site
   ADMIN_TOKEN?: string;                    // protects GET /api/admin/* (document downloads, lead list)
   PUBLIC_API_URL?: string;                 // e.g. https://api.sylestaldigital.com — used for download links in e-mails
 }
@@ -105,6 +108,16 @@ const INDIA_LOC = { type: "approximate", city: "Mumbai", region: "Maharashtra", 
 // 1. LLM CONNECTORS
 // ═════════════════════════════════════════════════════════════════════════════
 
+// Approximate $ per million tokens (input, output) — for the usage log only.
+const PRICE: Record<string, [number, number]> = { opus: [4, 20], sonnet: [2, 10], haiku: [0.1, 0.5], fable: [8, 40] };
+export function logUsage(label: string, model: string, u: any, searches = 0) {
+  if (!u) return;
+  const k = Object.keys(PRICE).find((x) => model.includes(x)) || "opus"; const [pi, po] = PRICE[k];
+  const inTok = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) * 1.25 + (u.cache_read_input_tokens || 0) * 0.1;
+  const usd = (inTok * pi + (u.output_tokens || 0) * po) / 1e6 + searches * 0.01;
+  console.log(`[usage] ${label} ${model} in=${u.input_tokens || 0} out=${u.output_tokens || 0} searches=${searches} ≈ $${usd.toFixed(3)}`);
+}
+
 /** Claude (Anthropic Messages API) with optional server-side web search. */
 export function claude(env: Env, o: {
   system: string; user: string | any[]; model?: string; maxTokens?: number;   // user may be Claude content blocks (text, image, document)
@@ -135,6 +148,7 @@ export function claude(env: Env, o: {
           for (const w of b.content) if (w.url) sources.push({ title: w.title || w.url, url: w.url, date: w.page_age, provider: "Claude web search" });
         }
       }
+      logUsage(o.label || "Claude", o.model || env.ANTHROPIC_MODEL_MAIN || "claude-opus-5-5", r.usage, r.usage?.server_tool_use?.web_search_requests || 0);
       if (r.stop_reason !== "pause_turn") break;
       messages.push({ role: "assistant", content: r.content });
     }
@@ -154,7 +168,7 @@ function claudeStream(env: Env, o: { system: string; user: string | any[]; model
     }, o.timeoutMs ?? 180000);
     if (!r.ok || !r.body) throw new Error(`api.anthropic.com ${r.status}: ${(await r.text()).slice(0, 300)}`);
     const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = "", text = "", last = 0;
+    let buf = "", text = "", last = 0; const usage: any = {};
     for (;;) {
       const { done, value } = await reader.read(); if (done) break;
       buf += dec.decode(value, { stream: true }); let i;
@@ -163,12 +177,15 @@ function claudeStream(env: Env, o: { system: string; user: string | any[]; model
         const data = chunk.split("\n").find((l) => l.startsWith("data: "))?.slice(6);
         if (!data) continue;
         let ev: any; try { ev = JSON.parse(data); } catch { continue; }
+        if (ev.type === "message_start") Object.assign(usage, ev.message?.usage || {});
+        if (ev.type === "message_delta" && ev.usage) Object.assign(usage, ev.usage);
         if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
           text += ev.delta.text;
           if (Date.now() - last > 250) { last = Date.now(); try { o.onText(text); } catch { /* ignore */ } }
         } else if (ev.type === "error") throw new Error(`api.anthropic.com stream: ${JSON.stringify(ev.error).slice(0, 300)}`);
       }
     }
+    logUsage(o.label || "Claude", o.model || env.ANTHROPIC_MODEL_MAIN || "claude-opus-5-5", usage);
     return { text: text.trim(), sources: [] };
   });
 }

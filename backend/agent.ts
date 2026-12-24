@@ -595,6 +595,16 @@ function summary(s: Session) {
 // HTTP layer
 // ═════════════════════════════════════════════════════════════════════════════
 const hits = new Map<string, number[]>();
+/** Spend guard for anything that calls the paid AI models: per visitor (IP) per hour and per day, plus a site-wide daily cap. */
+function overBudget(env: Env, ip: string): string | null {
+  const day = 24 * 3600e3;
+  if (limited(`ai:${ip}`, Number(env.MAX_QUESTIONS_PER_IP_HOUR || 10), 3600e3) || limited(`aiday:${ip}`, Number(env.MAX_QUESTIONS_PER_IP_DAY || 25), day))
+    return "You've asked a lot of questions in a short time. Please try again a little later, or use Talk to a specialist and our team will help you directly.";
+  if (limited("ai:all", Number(env.MAX_QUESTIONS_PER_DAY || 300), day))
+    return "We're getting a lot of questions today. Please use Talk to a specialist and a Sylestal consultant will answer you directly.";
+  return null;
+}
+
 function limited(key: string, max: number, windowMs: number) {
   const t = Date.now(); const arr = (hits.get(key) || []).filter((x) => x > t - windowMs);
   arr.push(t); hits.set(key, arr); return arr.length > max;
@@ -688,8 +698,9 @@ export async function handle(req: Request, env: Env, ctx: Ctx = {}): Promise<Res
         const msg = (String(body.message || "").trim() || (att.ok.length ? "Analyse the attached file(s): what matters, what's missing or risky, and what I should do next." : "")).slice(0, 2000);
         if (!msg) return jsonRes({ error: "Empty message" }, 400, h);
         s.docs ||= [];
-        if (limited(`agent:${ip}`, 40, 3600e3) || s.turns.filter((t) => t.role === "user").length >= Number(env.MAX_TURNS_PER_SESSION || 25))
+        if (s.turns.filter((t) => t.role === "user").length >= Number(env.MAX_TURNS_PER_SESSION || 15))
           return jsonRes({ error: "You've reached the limit for this session. Our team will be happy to continue the conversation directly." }, 429, h);
+        { const why = overBudget(env, ip); if (why) return jsonRes({ error: why }, 429, h); }
         const userTurnId = uid();
         s.turns.push({ id: userTurnId, role: "user", content: msg, at: now(), meta: att.ok.length ? { attachments: att.ok.map(({ name, kind, size }) => ({ name, kind, size })) } : undefined });
         await store.put(s);
@@ -715,7 +726,7 @@ export async function handle(req: Request, env: Env, ctx: Ctx = {}): Promise<Res
         await store.put(s);
         await postWebhook(env.LEAD_WEBHOOK_URL, { type: "feedback", sessionId: s.id, rating, reason, comment });
         if (rating === "up") return jsonRes({ ok: true }, 200, h);
-        if (limited(`fb:${s.id}`, 6, 3600e3)) return jsonRes({ error: "Our team will follow up personally on this one." }, 429, h);
+        if (limited(`fb:${s.id}`, 3, 3600e3) || overBudget(env, ip)) return jsonRes({ error: "Our team will follow up personally on this one." }, 429, h);
         const question = [...s.turns.slice(0, s.turns.indexOf(target))].reverse().find((t) => t.role === "user")?.content || "";
         return sse(h, (emit) => runAgent(env, ctx, s, question, emit, { feedback: { reason, comment, previous: target.content }, replaceMessageId: target.id }));
       }
