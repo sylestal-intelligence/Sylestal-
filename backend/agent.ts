@@ -458,7 +458,7 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
   const msg = rawMsg.replace(FILLER, "").trim() || rawMsg;
   let expanded = msg; for (const [re, w] of ACRONYMS) expanded = expanded.replace(re, w);
   const terms = expanded.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
-  const relevant = (o: any) => { const t = `${o.title} ${o.snippet || ""}`.toLowerCase(); return terms.filter((w) => t.includes(w)).length >= Math.min(2, terms.length); };
+  const relevant = (o: any) => { const t = `${o.title} ${o.snippet || ""}`.toLowerCase(); return terms.filter((w) => t.includes(w)).length >= Math.min(terms.length, Math.max(2, Math.ceil(terms.length * 0.35))); };
   const t0 = Date.now();
   const key = msg.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
   const hit = quickCache.get(key);
@@ -481,13 +481,14 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
   const organic: any[] = g?.organic || [], official: any[] = (off?.organic || []).filter(relevant).slice(0, 3);
   const paa: any[] = (g?.peopleAlsoAsk || []).filter((x: any) => x.snippet).slice(0, 3);
   const ab = g?.answerBox, kg = g?.knowledgeGraph;
+  const relOrg = organic.filter(relevant), relPaa = paa.filter((x) => relevant({ title: x.question, snippet: x.snippet }));
   const lead = ab?.answer || ab?.snippet
     ? { text: ab.answer || ab.snippet, url: ab.link, title: ab.title }
     : kbRel[0] && (intent === "dpdp" || intent === "ewaste" || intent === "db_migration") ? { text: kbRel[0].text.replace(/^#+.*$/gm, ""), url: official[0]?.link || sol.page, title: kbRel[0].heading }
     : kg?.description ? { text: kg.description, url: kg.descriptionLink || kg.website, title: kg.title }
     : official[0] ? { text: official[0].snippet, url: official[0].link, title: official[0].title }
-    : paa[0] ? { text: paa[0].snippet, url: paa[0].link, title: paa[0].title }
-    : organic[0] ? { text: organic[0].snippet, url: organic[0].link, title: organic[0].title } : null;
+    : relPaa[0] ? { text: relPaa[0].snippet, url: relPaa[0].link, title: relPaa[0].title }
+    : relOrg[0] ? { text: relOrg[0].snippet, url: relOrg[0].link, title: relOrg[0].title } : null;
 
   const L: string[] = [];
   L.push("## Quick answer");
@@ -510,7 +511,7 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
     if (intent !== "general") L.push(`- See [${sol.label}](${sol.page}) on sylestaldigital.com`);
   }
   const seen = new Set([lead?.url, ...official.map((o) => o.link), ...paa.map((x) => x.link)]);
-  const top = organic.filter((o) => !seen.has(o.link)).slice(0, 4);
+  const top = relOrg.filter((o) => !seen.has(o.link)).slice(0, 4);
   if (top.length) {
     L.push("", "### Top results on Google");
     for (const o of top) L.push(`- **[${clip(o.title, 90)}](${o.link})**: ${clip(o.snippet, 180)}`);
@@ -536,11 +537,24 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
   return out;
 }
 
+/** Rule-based (no AI): does this need reasoning rather than a lookup? Comparisons, fit/sizing, several constraints. */
+function isComplex(msg: string): boolean {
+  const m = msg.toLowerCase();
+  let score = 0;
+  if (/\b(which|what)\b.*\b(suit|fit|best|right|should|better|recommend|choose|pick)/.test(m)) score += 2;
+  if (/\b(compare|comparison|vs\.?|versus|difference between|pros and cons|trade.?off|shortlist|evaluate|roadmap|strategy|plan for|how should we|should we)\b/.test(m)) score += 2;
+  if (/\b\d+\s*(racks?|kw|mw|tb|pb|gb|users|employees|branches|servers|vms?|gpus?|crore|lakh|cr|seats)\b/.test(m)) score += 1;
+  if ((m.match(/\b(with|and|for|in|under|within|across)\b/g) || []).length >= 4) score += 1;
+  if (/\b(rbi|sebi|irdai|bfsi|nbfc|bank|hospital|psu|government)\b/.test(m)) score += 1;
+  if (m.split(/\s+/).length >= 14) score += 1;
+  return score >= 3;
+}
+
 const PERSONA_RULES: [RegExp, PersonaKey][] = [[/\b(student|thesis|project report|assignment|college|university|learn)/i, "student"], [/\b(ciso|security head|soc|vapt|threat|siem)/i, "ciso"],
   [/\b(dpo|privacy officer|legal|consent|data principal|grievance)/i, "dpo"], [/\b(cfo|budget|tco|roi|capex|opex|cost)/i, "cfo"], [/\b(procure|rfp|tender|gem portal|purchase|quotation|l1)/i, "procurement"],
   [/\b(ceo|md|founder|board)\b/i, "ceo"], [/\b(cto|architect|architecture|latency|kubernetes|api)/i, "cto"], [/\b(cio|it head|roadmap|strategy)/i, "cio"], [/\b(it manager|admin|install|configure|steps)/i, "it_manager"]];
 
-async function runQuick(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit, note?: string) {
+async function runQuick(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit, note?: string, aiFollows = false) {
   if (!s.persona?.overridden) {                                          // role from keywords, no AI
     const k = PERSONA_RULES.find(([re]) => re.test(msg))?.[1];
     if (k && (!s.persona || s.persona.confidence < 0.6)) { const d = PERSONAS.find((x) => x.key === k)!; s.persona = { key: k, label: d.label, confidence: 0.5, signals: ["keywords in question"] }; }
@@ -551,20 +565,21 @@ async function runQuick(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
   const sol = solutionByKey(qa.intent);
   emit("profile", { persona: s.persona, intent: qa.intent, intentLabel: sol.label, stage: "learning", context: s.context });
   if (qa.intent !== "general") s.intents = Array.from(new Set([...s.intents.filter((i) => i !== "general"), qa.intent]));
-  const markdown = (note ? `> ${note}\n\n` : "") + qa.markdown;
+  const markdown = (note ? `> ${note}\n\n` : "") + (aiFollows ? qa.markdown.replace(/For a recommendation tailored[^_]*_/, "A tailored comparison for your situation follows below._").replace("## Quick answer", "## What live sources say") : qa.markdown);
   const messageId = uid();
   const solution = { key: sol.key, label: sol.label, url: sol.page, inquiry: sol.inquiry };
   s.turns.push({ id: messageId, role: "assistant", content: markdown, at: now(), meta: { mode: "quick", intent: qa.intent, sources: qa.sources, solution, ms: qa.ms } as any });
   await store.put(s);
   emit("answer", { messageId, markdown, mode: "quick", confidence: "medium", questions: [], related: qa.related, ms: qa.ms,
     sources: qa.sources.map(({ title, url, provider, date }) => ({ title, url, provider, date })),
-    solution, showOffering: qa.intent !== "general", revisionOf: null, booking: env.BOOKING_URL || null, persona: s.persona, context: s.context });
+    solution, showOffering: qa.intent !== "general" && !aiFollows, revisionOf: null, booking: env.BOOKING_URL || null, persona: s.persona, context: s.context, aiFollows });
+  if (aiFollows) return;
   const bg = leadActions(env, s, s.leadScore, true).catch((e) => console.error("lead actions", e));
   ctx.waitUntil ? ctx.waitUntil(bg) : void bg;
 }
 
 async function runAgent(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
-  opts: { feedback?: { reason?: string; comment?: string; previous?: string }; replaceMessageId?: string; attachments?: Attachment[]; userTurnId?: string } = {}) {
+  opts: { feedback?: { reason?: string; comment?: string; previous?: string }; replaceMessageId?: string; attachments?: Attachment[]; userTurnId?: string; auto?: boolean } = {}) {
   const deep = env.DEPTH === "deep" || !!opts.feedback;
 
   if (opts.attachments?.length) {
@@ -603,6 +618,10 @@ async function runAgent(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
   emit("step", { id: "analyst", label: p.discovery_needed ? "Preparing smart questions" : "Analysing & reasoning across sources", status: "running" });
   let a = await analyse(env, s, msg, p, rs, { feedback: opts.feedback }, (md) => emit("draft", { markdown: md }));
   emit("step", { id: "analyst", label: p.discovery_needed ? "Preparing smart questions" : "Analysing & reasoning across sources", status: "done" });
+  if (a.mode === "unavailable" && opts.auto) {
+    emit("answer", { messageId: uid(), mode: "unavailable", markdown: "The in-depth comparison isn't available right now. The sources above are a good start, or use **Talk to a specialist** and a Sylestal consultant will give you a tailored shortlist.", sources: [], questions: [] });
+    const bg = leadActions(env, s, s.leadScore, true).catch(() => {}); ctx.waitUntil ? ctx.waitUntil(bg) : void bg; return;
+  }
   if (a.mode === "unavailable") return runQuick(env, ctx, s, msg, emit, "The detailed AI analysis isn't available right now, so here is what live sources say. Please try the detailed analysis again in a few minutes.");
 
   if (deep && a.mode === "analysis") {
@@ -837,6 +856,11 @@ export async function handle(req: Request, env: Env, ctx: Ctx = {}): Promise<Res
         const wantsAI = body.mode === "deep" || att.ok.length > 0 || /^(my answers:|skip the questions)/i.test(msg);
         if (s.turns.filter((t) => t.role === "user").length >= Number(env.MAX_TURNS_PER_SESSION || 30))
           return jsonRes({ error: "You've reached the limit for this session. Our team will be happy to continue the conversation directly." }, 429, h);
+        if (!wantsAI && isComplex(msg) && !overBudget(env, ip)) {             // complex: instant sources first, then the expert answer streams in
+          s.turns.push({ id: uid(), role: "user", content: msg, at: now() });
+          await store.put(s);
+          return sse(h, async (emit) => { await runQuick(env, ctx, s, msg, emit, undefined, true); await runAgent(env, ctx, s, msg, emit, { auto: true }); });
+        }
         if (!wantsAI) {                                                      // instant answer from free sources
           if (limited(`quick:${ip}`, 60, 3600e3)) return jsonRes({ error: "Too many questions in a short time. Please try again shortly." }, 429, h);
           s.turns.push({ id: uid(), role: "user", content: msg, at: now() });
