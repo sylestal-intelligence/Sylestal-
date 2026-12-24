@@ -476,7 +476,8 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
 
   const okUrl = (o: any) => o?.link && !/google\.com\/(goto|url)/.test(o.link);
   if (g?.organic) g.organic = g.organic.filter(okUrl); if (off?.organic) off.organic = off.organic.filter(okUrl);
-  const kbRel = kb.filter((c) => relevant({ title: c.heading, snippet: c.text }));
+  let kbRel = kb.filter((c) => relevant({ title: c.heading, snippet: c.text }));
+  if (!kbRel.length && intent !== "general") kbRel = kb.filter((c) => c.solutions.includes(intent)).slice(0, 2);
   const organic: any[] = g?.organic || [], official: any[] = (off?.organic || []).filter(relevant).slice(0, 3);
   const paa: any[] = (g?.peopleAlsoAsk || []).filter((x: any) => x.snippet).slice(0, 3);
   const ab = g?.answerBox, kg = g?.knowledgeGraph;
@@ -512,7 +513,7 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
     L.push("", "### Top results on Google");
     for (const o of top) L.push(`- **[${clip(o.title, 90)}](${o.link})**: ${clip(o.snippet, 180)}`);
   }
-  const nn = (news as NewsItem[]).slice(0, 3);
+  const nn = (news as NewsItem[]).filter((n) => relevant({ title: n.title, snippet: (n as any).summary || "" })).slice(0, 3);
   if (nn.length) {
     L.push("", "### Latest news");
     for (const n of nn) L.push(`- [${clip(n.title, 120)}](${n.url})${n.source ? ` · ${clip(n.source, 40)}` : ""}${n.date ? ` · ${String(n.date).slice(0, 16)}` : ""}`);
