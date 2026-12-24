@@ -257,7 +257,9 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
   const jobs: { label: string; p: Promise<ProviderResult> }[] = [];
   const add = (label: string, pr: Promise<ProviderResult>) => { jobs.push({ label, p: pr }); emit("step", { id: label, label: `${label}`, status: "running" }); };
 
-  add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : 3 }, label: "Claude research", timeoutMs: 90000 }));
+  // Quick first answer: when Google search is connected, Claude's own (slower) web research runs only on re-analysis after a dislike.
+  const searchApis = !!(env.SERPER_API_KEY || (env.GOOGLE_CSE_KEY && env.GOOGLE_CSE_CX) || env.TAVILY_API_KEY || env.PERPLEXITY_API_KEY);
+  if (deep || !searchApis) add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : 3 }, label: "Claude research", timeoutMs: 90000 }));
   if (env.OPENAI_API_KEY) add("ChatGPT · web research", openai(env, { instructions: researcherSystem, input: brief, webSearch: true, label: "ChatGPT research" }));
   for (const x of extraLLMs(env, "You are a senior Indian enterprise IT advisor. Give your independent expert view: key options, trade-offs, pitfalls, and what to verify. Bullets only.", brief))
     add("Expert model", x);
