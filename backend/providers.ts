@@ -109,7 +109,9 @@ const INDIA_LOC = { type: "approximate", city: "Mumbai", region: "Maharashtra", 
 export function claude(env: Env, o: {
   system: string; user: string | any[]; model?: string; maxTokens?: number;   // user may be Claude content blocks (text, image, document)
   webSearch?: { maxUses?: number; blockedDomains?: string[] }; label?: string; timeoutMs?: number;
+  effort?: "low" | "medium" | "high"; onText?: (soFar: string) => void;     // onText → stream the reply (no web search)
 }): Promise<ProviderResult> {
+  if (o.onText && !o.webSearch) return claudeStream(env, o as any);
   return run(o.label || "Claude", async () => {
     const tools = o.webSearch ? [{
       type: env.ANTHROPIC_WEB_SEARCH_TOOL || "web_search_20260318", name: "web_search",
@@ -122,7 +124,8 @@ export function claude(env: Env, o: {
       const r = await json<any>("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: o.model || env.ANTHROPIC_MODEL_MAIN || "claude-opus-5-5", max_tokens: o.maxTokens ?? 4000, system: o.system, messages, tools }),
+        body: JSON.stringify({ model: o.model || env.ANTHROPIC_MODEL_MAIN || "claude-opus-5-5", max_tokens: o.maxTokens ?? 4000, system: o.system, messages, tools,
+          ...(o.effort ? { output_config: { effort: o.effort } } : {}) }),
       }, o.timeoutMs ?? 120000);
       for (const b of r.content || []) {
         if (b.type === "text") {
@@ -136,6 +139,37 @@ export function claude(env: Env, o: {
       messages.push({ role: "assistant", content: r.content });
     }
     return { text: text.trim(), sources: dedupeSources(sources) };
+  });
+}
+
+/** Streaming Claude call: reports the text so far as it is written, returns the full text at the end. */
+function claudeStream(env: Env, o: { system: string; user: string | any[]; model?: string; maxTokens?: number; label?: string; timeoutMs?: number;
+  effort?: string; onText: (soFar: string) => void }): Promise<ProviderResult> {
+  return run(o.label || "Claude", async () => {
+    const r = await timedFetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": env.ANTHROPIC_API_KEY || "", "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: o.model || env.ANTHROPIC_MODEL_MAIN || "claude-opus-5-5", max_tokens: o.maxTokens ?? 4000, system: o.system,
+        messages: [{ role: "user", content: o.user }], stream: true, ...(o.effort ? { output_config: { effort: o.effort } } : {}) }),
+    }, o.timeoutMs ?? 180000);
+    if (!r.ok || !r.body) throw new Error(`api.anthropic.com ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "", text = "", last = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const data = chunk.split("\n").find((l) => l.startsWith("data: "))?.slice(6);
+        if (!data) continue;
+        let ev: any; try { ev = JSON.parse(data); } catch { continue; }
+        if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
+          text += ev.delta.text;
+          if (Date.now() - last > 250) { last = Date.now(); try { o.onText(text); } catch { /* ignore */ } }
+        } else if (ev.type === "error") throw new Error(`api.anthropic.com stream: ${JSON.stringify(ev.error).slice(0, 300)}`);
+      }
+    }
+    return { text: text.trim(), sources: [] };
   });
 }
 

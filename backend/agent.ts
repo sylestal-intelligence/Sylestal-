@@ -205,7 +205,7 @@ ${feedback ? `\nThe visitor DISLIKED the previous answer. Reason: ${feedback.rea
 
 JSON schema: {"intent":"","secondary_intents":[],"request_type":"","wants_sylestal_offering":false,"persona":"","persona_confidence":0.0,"persona_signals":[],"buying_stage":"","context_update":{},"context_missing_critical":[],"discovery_needed":false,"search_queries":[],"news_queries":[],"vendor_domains":[]}`;
 
-  const r = await claude(env, { system, user, model: MODEL(env).fast, maxTokens: 1200, label: "Profiler", timeoutMs: 30000 });
+  const r = await claude(env, { system, user, model: MODEL(env).fast, maxTokens: 3000, effort: "low", label: "Profiler", timeoutMs: 30000 });
   const p = extractJSON<Profile>(r.text);
   const fallback: Profile = {
     intent: "general", secondary_intents: [], request_type: "research", wants_sylestal_offering: false, persona: s.persona?.key || "other",
@@ -241,7 +241,7 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
   const jobs: { label: string; p: Promise<ProviderResult> }[] = [];
   const add = (label: string, pr: Promise<ProviderResult>) => { jobs.push({ label, p: pr }); emit("step", { id: label, label: `${label}`, status: "running" }); };
 
-  add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 3500, webSearch: { maxUses: deep ? 10 : 6 }, label: "Claude research" }));
+  add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, effort: "low", webSearch: { maxUses: deep ? 8 : 4 }, label: "Claude research", timeoutMs: 90000 }));
   if (env.OPENAI_API_KEY) add("ChatGPT · web research", openai(env, { instructions: researcherSystem, input: brief, webSearch: true, label: "ChatGPT research" }));
   for (const x of extraLLMs(env, "You are a senior Indian enterprise IT advisor. Give your independent expert view: key options, trade-offs, pitfalls, and what to verify. Bullets only.", brief))
     add("Expert model", x);
@@ -337,7 +337,7 @@ function sourcesBlock(sources: Source[], start = 1) {
 }
 
 async function analyse(env: Env, s: Session, msg: string, p: Profile, rs: { results: ProviderResult[]; sources: Source[]; kb?: KbChunk[] },
-  extra?: { feedback?: { reason?: string; comment?: string; previous?: string }; critique?: string; draft?: string }): Promise<Analysis> {
+  extra?: { feedback?: { reason?: string; comment?: string; previous?: string }; critique?: string; draft?: string }, onDraft?: (markdown: string) => void): Promise<Analysis> {
   const notes = rs.results.filter((r) => r.ok && r.text).map((r) => `### ${r.provider}\n${r.text.slice(0, 9000)}`).join("\n\n");
   const user = `VISITOR ORG: ${s.lead.org} (${s.lead.email.split("@")[1]}). Persona: ${p.persona} (${p.persona_confidence}). Stage: ${p.buying_stage}.
 KNOWN CONTEXT: ${JSON.stringify({ ...s.context, ...p.context_update })}
@@ -359,7 +359,8 @@ ${notes || "(research unavailable — answer from approved content and general e
 ${extra?.feedback ? `\nTHE VISITOR DISLIKED YOUR PREVIOUS ANSWER.\nReason: ${extra.feedback.reason || "-"} | Comment: ${extra.feedback.comment || "-"}\nPrevious answer:\n${(extra.feedback.previous || "").slice(0, 6000)}\nProduce a MATERIALLY better answer that fixes this. Start answer_markdown with one italic line: "_Re-analysed based on your feedback: …_". mode must not be "discovery".` : ""}
 ${extra?.critique ? `\nA second model reviewed your draft. Fix every valid issue:\n${extra.critique}\n\nYOUR DRAFT:\n${extra.draft?.slice(0, 9000)}` : ""}`;
 
-  const r = await claude(env, { system: analystSystem(p), user, model: MODEL(env).main, maxTokens: 16000, label: "Analyst", timeoutMs: 280000 });
+  const r = await claude(env, { system: analystSystem(p), user, model: MODEL(env).main, maxTokens: 16000, label: "Analyst", timeoutMs: 280000,
+    onText: onDraft ? (t) => { const d = salvageAnswer(t, 40); if (d) onDraft(d); } : undefined });
   const a = extractJSON<Analysis>(r.text);
   if (a?.answer_markdown) return normaliseAnalysis(a, p);
   const salvaged = salvageAnswer(r.text);                      // JSON cut off (e.g. very long answer): keep the readable part
@@ -370,9 +371,9 @@ ${extra?.critique ? `\nA second model reviewed your draft. Fix every valid issue
 }
 
 /** Pull answer_markdown out of a truncated JSON reply, unescaped, trimmed to the last complete line. */
-function salvageAnswer(text: string): string | null {
+function salvageAnswer(text: string, minLen = 200): string | null {
   const m = text?.match(/"answer_markdown"\s*:\s*"((?:[^"\\]|\\.)*)/);
-  if (!m || m[1].length < 200) return null;
+  if (!m || m[1].length < minLen) return null;
   let raw = m[1].replace(/\\(?:u[0-9a-fA-F]{0,3})?$/, "");
   try { raw = JSON.parse(`"${raw}"`); } catch { raw = raw.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\"); }
   const cut = raw.lastIndexOf("\n");
@@ -445,7 +446,7 @@ async function runAgent(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
   const rs = { results: web.results, sources: [...kbAsSources(kb), ...web.sources], kb };
 
   emit("step", { id: "analyst", label: p.discovery_needed ? "Preparing smart questions" : "Analysing & reasoning across sources", status: "running" });
-  let a = await analyse(env, s, msg, p, rs, { feedback: opts.feedback });
+  let a = await analyse(env, s, msg, p, rs, { feedback: opts.feedback }, (md) => emit("draft", { markdown: md }));
   emit("step", { id: "analyst", label: p.discovery_needed ? "Preparing smart questions" : "Analysing & reasoning across sources", status: "done" });
 
   if (deep && a.mode === "analysis") {

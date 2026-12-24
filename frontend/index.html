@@ -537,8 +537,14 @@ function setBusy(b) { document.querySelectorAll(".send").forEach((x) => (x.disab
 
 async function stream(path, body, holder, questionText) {
   const handlers = {
-    step: (d) => upsertStep(d), profile: (d) => { if (d.persona) setPersona(d.persona); if (d.context) setContext(d.context); const t = $(".tt", holder); if (t && d.intentLabel) t.textContent = `Looking into ${d.intentLabel.split(" (")[0].toLowerCase()}…`; },
-    answer: (d) => renderAnswer(holder, d, questionText), error: (d) => { holder.innerHTML = `<div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b></div><p>${esc(d.message)}</p><p class="muted">You can also reach us on <a href="https://wa.me/919967303104">WhatsApp</a> or <a href="tel:+919967303104">+91 99673 03104</a>.</p>`; },
+    profile: (d) => { if (d.persona) setPersona(d.persona); if (d.context) setContext(d.context); const t = $(".tt", holder); if (t && d.intentLabel) t.textContent = `Looking into ${d.intentLabel.split(" (")[0].toLowerCase()}…`; },
+    step: (d) => { upsertStep(d); const t = $(".tt", holder); if (!t || d.status !== "running") return;
+      const label = /research|search/i.test(d.id) ? "Searching the web, news and vendor sites…" : d.id === "analyst" ? "Reading the sources and writing your answer…" : d.id === "critic" ? "Double-checking the answer…" : null;
+      if (label) t.textContent = label; },
+    draft: (d) => { if (!d.markdown) return;
+      if (!holder._draft) { holder.innerHTML = `<div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b></div><div class="md"></div><div class="thinking"><span class="dots"><span></span><span></span><span></span></span><span class="tt">Still writing…</span></div>`; holder._draft = true; }
+      $(".md", holder).innerHTML = md(d.markdown, []); },
+    answer: (d) => { holder._draft = false; renderAnswer(holder, d, questionText); }, error: (d) => { holder.innerHTML = `<div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b></div><p>${esc(d.message)}</p><p class="muted">You can also reach us on <a href="https://wa.me/919967303104">WhatsApp</a> or <a href="tel:+919967303104">+91 99673 03104</a>.</p>`; },
   };
   if (PREVIEW) return mock(path, body, handlers);
   try {
