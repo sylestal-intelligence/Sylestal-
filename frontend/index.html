@@ -602,6 +602,11 @@ function md(text, sources) {
 function renderAnswer(holder, d, questionText) {
   answers.set(d.messageId, { markdown: d.markdown, sources: d.sources, questionText });
   if (!restoring) { hist.push({ t: "a", d, q: questionText }); saveHist(); }
+  if (d.mode === "unavailable") {
+    holder.className = "msg-a"; holder.dataset.id = d.messageId;
+    holder.innerHTML = `<div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b></div><div class="md">${md(d.markdown, [])}</div>`;
+    return;
+  }
   const modeTag = { discovery: ["Understanding your needs", "amber"], analysis: ["Recommendation", "red"], offering: ["Sylestal offering", "red"], learning: ["Explainer", ""] }[d.mode] || ["Answer", ""];
   holder.className = "msg-a" + (d.revisionOf ? " v2" : "");
   holder.dataset.id = d.messageId;

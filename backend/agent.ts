@@ -265,7 +265,7 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
 // Agent 3 — Analyst  (+ Agent 4 — Critic)
 // ═════════════════════════════════════════════════════════════════════════════
 interface Analysis {
-  answer_markdown: string; mode: "discovery" | "analysis" | "offering" | "learning";
+  answer_markdown: string; mode: "discovery" | "analysis" | "offering" | "learning" | "unavailable";
   follow_up_questions: { id: string; question: string; why?: string; options: string[]; multi?: boolean }[];
   recommended_solution: SolutionKey; show_offering_card: boolean; confidence: "high" | "medium" | "low";
   lead: { score: number; bant: Record<string, string>; signals: string[]; suggested_next_step: string };
@@ -362,7 +362,9 @@ ${extra?.critique ? `\nA second model reviewed your draft. Fix every valid issue
   const r = await claude(env, { system: analystSystem(p), user, model: MODEL(env).main, maxTokens: 7000, label: "Analyst", timeoutMs: 180000 });
   const a = extractJSON<Analysis>(r.text);
   if (a?.answer_markdown) return normaliseAnalysis(a, p);
-  return normaliseAnalysis({ answer_markdown: r.text || "I couldn't complete the analysis just now. Please try again, or speak to our team.", mode: "analysis" } as Analysis, p);
+  if (r.text) return normaliseAnalysis({ answer_markdown: r.text, mode: "analysis" } as Analysis, p);
+  console.error(`Analyst failed: ${r.error || "no text returned"}${env.ANTHROPIC_API_KEY ? "" : " (ANTHROPIC_API_KEY is not set)"}`);
+  return { ...normaliseAnalysis({ answer_markdown: "Our live research isn't available for a moment, so I can't give you a properly researched answer yet. Please try again in a few minutes, or use **Talk to a specialist** and a Sylestal consultant will take it from here.", mode: "unavailable" } as Analysis, p), follow_up_questions: [], show_offering_card: false };
 }
 
 function normaliseAnalysis(a: Partial<Analysis>, p: Profile): Analysis {
