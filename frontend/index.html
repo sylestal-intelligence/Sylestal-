@@ -641,7 +641,7 @@ function renderAnswer(holder, d, questionText) {
       ${d.revisionOf ? '<span class="tag red">Improved answer</span>' : ""}<span class="tag">Confidence: ${esc(d.confidence || "medium")}</span>
       ${d.sources?.length ? `<span class="tag">${d.sources.length} sources</span>` : ""}</div>
     <div class="md">${md(d.markdown, d.sources || [])}</div>
-    ${d.questions?.length ? questionsHTML(d.questions, d.messageId) : ""}
+    ${d.questions?.length ? questionsHTML(d.questions, d.messageId, d.mode === "analysis") : ""}
     ${d.showOffering && d.solution ? offeringHTML(d.solution) : ""}
     ${d.sources?.length ? `<details class="srcs"><summary>Sources & evidence (${d.sources.length})</summary><ol>${d.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <small>· ${esc(s.provider || "")}${s.date ? " · " + esc(String(s.date).slice(0, 16)) : ""}</small></li>`).join("")}</ol></details>` : ""}
     <div class="acts">
@@ -657,12 +657,12 @@ function renderAnswer(holder, d, questionText) {
   if (d.showOffering && d.solution && d.mode === "offering" && !restoring) startRedirect(holder, d.solution.url);
 }
 
-function questionsHTML(qs, mid) {
-  return `<div class="qs" data-mid="${mid}">${qs.map((q) => `<div class="q" data-question="${esc(q.question)}" data-multi="${q.multi ? 1 : 0}">
+function questionsHTML(qs, mid, refine) {
+  return `<div class="qs" data-mid="${mid}">${refine ? "<small>Refine this shortlist</small>" : ""}${qs.map((q) => `<div class="q" data-question="${esc(q.question)}" data-multi="${q.multi ? 1 : 0}">
     <b>${esc(q.question)}</b>${q.why ? `<small>${esc(q.why)}</small>` : ""}
     <div class="opts">${(q.options || []).map((o) => `<button type="button" class="opt">${esc(o)}</button>`).join("")}</div>
     <input placeholder="Or type your answer…" aria-label="Your answer"></div>`).join("")}
-    <div class="qsend"><button type="button" class="btn btn-g" data-act="skipq">Skip, show options now</button><button type="button" class="btn btn-p" data-act="sendq">Send my answers</button></div></div>`;
+    <div class="qsend">${refine ? "" : '<button type="button" class="btn btn-g" data-act="skipq">Skip, show options now</button>'}<button type="button" class="btn btn-p" data-act="sendq">Send my answers</button></div></div>`;
 }
 function offeringHTML(s) {
   return `<div class="offer"><div><b>${esc(s.label)}</b><small>See how Sylestal Digital delivers this, or send an inquiry.</small><div class="redir"></div></div>

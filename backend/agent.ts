@@ -18,7 +18,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import {
   Env, Source, ProviderResult, claude, openai, extraLLMs, webSearchAll, newsSearch, sitePageText, enrichOrg,
-  sendEmail, pushToHubSpot, postWebhook, dedupeSources, extractJSON, rss, googleNews, NewsItem, cached, serperFull, sylestalNews,
+  sendEmail, pushToHubSpot, postWebhook, dedupeSources, extractJSON, rss, googleNews, NewsItem, cached, serperFull, sylestalNews, serper,
 } from "./providers";
 import { retrieveKb, kbAsSources, kbBlock, KbChunk, KB_STATS } from "./kb";
 import { COMPANY, OWNERS, SOLUTIONS, PERSONAS, DC_SEED, INDIA_DC_HUBS, NEWS_SOURCES, kbForPrompt, solutionByKey, SolutionKey, PersonaKey } from "./knowledge";
@@ -238,7 +238,17 @@ JSON schema: {"intent":"","secondary_intents":[],"request_type":"","wants_sylest
 // ═════════════════════════════════════════════════════════════════════════════
 // Agent 2 — Research swarm (parallel)
 // ═════════════════════════════════════════════════════════════════════════════
-async function research(env: Env, s: Session, msg: string, p: Profile, emit: Emit, deep: boolean, kb: KbChunk[] = []): Promise<{ results: ProviderResult[]; sources: Source[] }> {
+// Official sites of the main providers per area — searched directly for evaluation questions ("best", "which", "compare").
+const OPERATOR_SITES: Partial<Record<SolutionKey, string[]>> = {
+  data_centre: ["ctrls.com", "sifytechnologies.com", "nxtra.in", "sttelemediagdc.in", "yotta.com", "equinix.com", "adaniconnex.com", "webwerks.in", "nttdata.com", "princetondg.com"],
+  iaas_cloud: ["aws.amazon.com", "azure.microsoft.com", "cloud.google.com", "yotta.com", "ctrls.com", "esds.co.in", "sifytechnologies.com"],
+  gpu: ["yotta.com", "e2enetworks.com", "jarvislabs.ai", "ctrls.com", "tatacommunications.com", "netweb.com"],
+  it_security: ["cert-in.org.in", "paloaltonetworks.com", "fortinet.com", "crowdstrike.com", "quickheal.co.in", "sequretek.com"],
+  dpdp: ["meity.gov.in", "dpb.gov.in", "leigosapien.com"],
+  ewaste: ["cpcb.nic.in", "e-parisaraa.com", "attero.in", "ecoreco.com"],
+};
+
+async function research(env: Env, s: Session, msg: string, p: Profile, emit: Emit, deep: boolean, kb: KbChunk[] = [], evaluate = false): Promise<{ results: ProviderResult[]; sources: Source[] }> {
   const sol = solutionByKey(p.intent);
   const brief = `Visitor question: "${msg}"
 Organisation: ${s.lead.org}. Known context: ${JSON.stringify(s.context)}. Persona: ${p.persona}. Solution area: ${sol.label}.
@@ -259,7 +269,15 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
 
   // Quick first answer: when Google search is connected, Claude's own (slower) web research runs only on re-analysis after a dislike.
   const searchApis = !!(env.SERPER_API_KEY || (env.GOOGLE_CSE_KEY && env.GOOGLE_CSE_CX) || env.TAVILY_API_KEY || env.PERPLEXITY_API_KEY);
-  if (deep || !searchApis) add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : 3 }, label: "Claude research", timeoutMs: 90000 }));
+  if (evaluate) {                                                       // read the providers' own websites
+    const sites = Array.from(new Set([...(OPERATOR_SITES[p.intent] || []), ...p.vendor_domains])).slice(0, 10);
+    const topic = (p.search_queries[0] || msg).replace(/\s+site:\S+/g, "").slice(0, 100);
+    if (env.SERPER_API_KEY && sites.length) add("Provider websites", Promise.all(sites.map((d) => serper(env, `${topic} site:${d}`))).then((rs) => ({
+      provider: "Provider websites", ok: rs.some((r) => r.ok), text: rs.map((r) => r.text).join("\n\n"),
+      sources: rs.flatMap((r) => r.sources.slice(0, 2).map((x) => ({ ...x, provider: "Provider website" }))), ms: Math.max(0, ...rs.map((r) => r.ms)),
+    })));
+  }
+  if (deep || evaluate || !searchApis) add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : evaluate ? 5 : 3 }, label: "Claude research", timeoutMs: 90000 }));
   if (env.OPENAI_API_KEY) add("ChatGPT · web research", openai(env, { instructions: researcherSystem, input: brief, webSearch: true, label: "ChatGPT research" }));
   for (const x of extraLLMs(env, "You are a senior Indian enterprise IT advisor. Give your independent expert view: key options, trade-offs, pitfalls, and what to verify. Bullets only.", brief))
     add("Expert model", x);
@@ -270,7 +288,7 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
   add("Live news (30 days)", newsSearch(env, p.news_queries.length ? p.news_queries : [sol.label + " India"]));
   add("sylestaldigital.com", sitePageText(sol.page).then((t) => ({ provider: "Sylestal site", ok: !!t, text: t, sources: [], ms: 0 })));
 
-  const capMs = deep ? 120000 : 40000;                                   // never let one slow source hold up the answer
+  const capMs = deep ? 120000 : evaluate ? 60000 : 40000;                                   // never let one slow source hold up the answer
   const results = await Promise.all(jobs.map(async (j) => {
     const r = await Promise.race([j.p, new Promise<ProviderResult>((res) => setTimeout(() =>
       res({ provider: j.label, ok: false, text: "", sources: [], ms: capMs, error: "Skipped: took too long" }), capMs))]);
@@ -337,6 +355,8 @@ MODE SELECTION
   ## Recommended plan  (phased, dated to their timeline)
   ## Risks & what to verify before you sign
   ## How Sylestal Digital can help  (honest fit, the concrete next step, CTA to ${sol.page})
+- In "analysis", when you had to assume important details (racks/kW, regulator, budget, timeline), also return 2–4 follow_up_questions with clickable
+  options so the visitor can refine the shortlist. Keep them out of answer_markdown.
 - After the visitor answers your questions, ALWAYS use "analysis" — even if some details are still missing (state assumptions instead).
 - "offering": they asked about Sylestal's own offering → answer from APPROVED SYLESTAL CONTENT, short, and set show_offering_card=true.
 - "learning": student/explainer → teach clearly with an example; light-touch Sylestal mention at most.
@@ -547,6 +567,7 @@ function isComplex(msg: string): boolean {
   if ((m.match(/\b(with|and|for|in|under|within|across)\b/g) || []).length >= 4) score += 1;
   if (/\b(rbi|sebi|irdai|bfsi|nbfc|bank|hospital|psu|government)\b/.test(m)) score += 1;
   if (m.split(/\s+/).length >= 14) score += 1;
+  if (/\b(best|top \d*|which|recommend|shortlist|compare|comparison|vs\.?|versus|evaluate|alternatives? to|leading|cheapest|most reliable)\b/.test(m)) return true;
   return score >= 3;
 }
 
@@ -604,7 +625,7 @@ async function runAgent(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
   if (s.persona?.overridden) { p.persona = s.persona.key; p.persona_confidence = 1; }
   // One round of questions at most: once the visitor has answered (or already got questions), always deliver the analysis.
   const lastA = [...s.turns].reverse().find((t) => t.role === "assistant");
-  if (opts.auto && isComplex(msg) && msg.split(/\s+/).length >= 10) p.discovery_needed = false;   // specific question: answer now, state assumptions
+  if (opts.auto) p.discovery_needed = false;   // evaluation question: give a specific shortlist now, then ask what would refine it   // specific question: answer now, state assumptions
   if (lastA?.meta?.mode === "discovery" || /^my answers:/i.test(msg) || s.turns.some((t) => t.meta?.mode === "discovery")) p.discovery_needed = false;
   emit("step", { id: "profile", label: "Understanding your question & role", status: "done", detail: `${solutionByKey(p.intent).label} · ${p.buying_stage.replace(/_/g, " ")}` });
   const personaDef = PERSONAS.find((x) => x.key === p.persona)!;
@@ -613,7 +634,7 @@ async function runAgent(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
 
   const kb = retrieveKb(`${msg} ${p.search_queries.join(" ")} ${opts.feedback?.reason || ""}`, [p.intent, ...p.secondary_intents, ...s.intents]);
   emit("step", { id: "kb", label: "Sylestal knowledge library", status: "done", detail: `${kb.length} relevant sections` });
-  const web = await research(env, s, msg, p, emit, deep, kb);
+  const web = await research(env, s, msg, p, emit, deep, kb, !!opts.auto);
   const rs = { results: web.results, sources: [...kbAsSources(kb), ...web.sources], kb };
 
   emit("step", { id: "analyst", label: p.discovery_needed ? "Preparing smart questions" : "Analysing & reasoning across sources", status: "running" });
