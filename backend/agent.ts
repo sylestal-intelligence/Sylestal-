@@ -604,6 +604,7 @@ async function runAgent(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
   if (s.persona?.overridden) { p.persona = s.persona.key; p.persona_confidence = 1; }
   // One round of questions at most: once the visitor has answered (or already got questions), always deliver the analysis.
   const lastA = [...s.turns].reverse().find((t) => t.role === "assistant");
+  if (opts.auto && isComplex(msg) && msg.split(/\s+/).length >= 10) p.discovery_needed = false;   // specific question: answer now, state assumptions
   if (lastA?.meta?.mode === "discovery" || /^my answers:/i.test(msg) || s.turns.some((t) => t.meta?.mode === "discovery")) p.discovery_needed = false;
   emit("step", { id: "profile", label: "Understanding your question & role", status: "done", detail: `${solutionByKey(p.intent).label} · ${p.buying_stage.replace(/_/g, " ")}` });
   const personaDef = PERSONAS.find((x) => x.key === p.persona)!;
