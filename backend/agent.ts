@@ -168,6 +168,19 @@ interface Profile {
   discovery_needed: boolean; search_queries: string[]; news_queries: string[]; vendor_domains: string[];
 }
 
+/** Accept a solution key, its label, or a close variant ("Data Centre & Colocation", "data-centre", "DPDP Act"). */
+function toSolutionKey(v: any): SolutionKey {
+  const t = String(v || "").toLowerCase().trim();
+  if (SOLUTIONS[t as SolutionKey]) return t as SolutionKey;
+  const norm = t.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  if (SOLUTIONS[norm as SolutionKey]) return norm as SolutionKey;
+  const byLabel = Object.values(SOLUTIONS).find((x) => x.key !== "general" && (t.includes(x.label.toLowerCase().split(" (")[0]) || x.label.toLowerCase().startsWith(t)));
+  if (byLabel) return byLabel.key;
+  const rules: [RegExp, SolutionKey][] = [[/data ?cent|colo|\bdr\b|disaster|rack/, "data_centre"], [/iaas|cloud|hyperscal/, "iaas_cloud"], [/gpu|ai infra/, "gpu"],
+    [/secur|vapt|soc|siem|cyber/, "it_security"], [/dpdp|privacy|consent/, "dpdp"], [/migrat|database|oracle|postgres|db2/, "db_migration"], [/e.?waste|itad|destruct/, "ewaste"]];
+  return rules.find(([re]) => re.test(t))?.[1] || "general";
+}
+
 async function profile(env: Env, s: Session, msg: string, feedback?: { reason?: string; comment?: string; previous?: string }): Promise<Profile> {
   const system = `You are the Profiler agent of "Sylestal Intelligence", the research assistant on www.sylestaldigital.com (Mumbai, India).
 Classify the visitor's latest message and plan research. Output ONLY one JSON object, no prose.
@@ -213,7 +226,10 @@ JSON schema: {"intent":"","secondary_intents":[],"request_type":"","wants_sylest
     discovery_needed: false, search_queries: [msg.slice(0, 120) + " India 2026"], news_queries: [msg.slice(0, 80)], vendor_domains: [],
   };
   const out = { ...fallback, ...(p || {}) };
-  if (!SOLUTIONS[out.intent as SolutionKey]) out.intent = "general";
+  out.intent = toSolutionKey(out.intent);
+  if (out.intent === "general") out.intent = toSolutionKey(msg);           // model said "general": fall back to the visitor's own words
+  out.secondary_intents = (out.secondary_intents || []).map(toSolutionKey).filter((k) => k !== "general");
+  if (!p) console.error(`Profiler failed: ${r.error || "no JSON"} :: ${(r.text || "").slice(0, 200)}`);
   if (!PERSONAS.some((x) => x.key === out.persona)) out.persona = "other";
   if (feedback) out.discovery_needed = false;
   return out;
@@ -241,7 +257,7 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
   const jobs: { label: string; p: Promise<ProviderResult> }[] = [];
   const add = (label: string, pr: Promise<ProviderResult>) => { jobs.push({ label, p: pr }); emit("step", { id: label, label: `${label}`, status: "running" }); };
 
-  add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, effort: "low", webSearch: { maxUses: deep ? 8 : 4 }, label: "Claude research", timeoutMs: 90000 }));
+  add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : 4 }, label: "Claude research", timeoutMs: 90000 }));
   if (env.OPENAI_API_KEY) add("ChatGPT · web research", openai(env, { instructions: researcherSystem, input: brief, webSearch: true, label: "ChatGPT research" }));
   for (const x of extraLLMs(env, "You are a senior Indian enterprise IT advisor. Give your independent expert view: key options, trade-offs, pitfalls, and what to verify. Bullets only.", brief))
     add("Expert model", x);
