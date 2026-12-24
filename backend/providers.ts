@@ -12,7 +12,7 @@ export interface Env {
   ANTHROPIC_MODEL_MAIN?: string;           // default claude-opus-5-5   (analysis & synthesis)
   ANTHROPIC_MODEL_FAST?: string;           // default claude-haiku-5-5  (routing, profiling, scoring)
   ANTHROPIC_MODEL_RESEARCH?: string;       // default claude-sonnet-5-5 (web research)
-  ANTHROPIC_WEB_SEARCH_TOOL?: string;      // default web_search_20250305 (newer: web_search_20260209)
+  ANTHROPIC_WEB_SEARCH_TOOL?: string;      // default web_search_20260318 (dynamic filtering)
   OPENAI_API_KEY?: string;                 // ChatGPT models — second researcher + critic
   OPENAI_MODEL?: string;                   // set to your current flagship, e.g. gpt-6.3-astra
   EXTRA_LLMS?: string;                     // JSON: [{"label","baseUrl","model","key"}] any OpenAI-compatible API (Gemini, xAI, Mistral, Sarvam…)
@@ -112,7 +112,7 @@ export function claude(env: Env, o: {
 }): Promise<ProviderResult> {
   return run(o.label || "Claude", async () => {
     const tools = o.webSearch ? [{
-      type: env.ANTHROPIC_WEB_SEARCH_TOOL || "web_search_20250305", name: "web_search",
+      type: env.ANTHROPIC_WEB_SEARCH_TOOL || "web_search_20260318", name: "web_search",
       max_uses: o.webSearch.maxUses ?? 5, user_location: INDIA_LOC,
       ...(o.webSearch.blockedDomains?.length ? { blocked_domains: o.webSearch.blockedDomains } : {}),
     }] : undefined;
@@ -280,9 +280,24 @@ export const googleNews = (q: string, region: "india" | "global" = "india") =>
     ? `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:30d")}&hl=en-IN&gl=IN&ceid=IN:en`
     : `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:30d")}&hl=en-US&gl=US&ceid=US:en`, "Google News");
 
+/** Sylestal's own curated news feed (www.sylestaldigital.com/news), matched to the query words. */
+export async function sylestalNews(queries: string[]): Promise<NewsItem[]> {
+  const all = await cached("sylestal-news", 30 * 60e3, async () => {
+    const r = await json<any>("https://www.sylestaldigital.com/api/news", { headers: { "user-agent": "SylestalIntelligence/1.0" } }, 12000);
+    return (r.items || []).map((a: any) => ({ title: a.title, url: a.sourceUrl || "https://www.sylestaldigital.com/news",
+      source: `Sylestal News · ${a.source || a.category || ""}`.trim(), date: a.publishedAt,
+      summary: a.summary, _k: `${a.title} ${a.summary} ${a.category} ${(a.tags || []).join(" ")}`.toLowerCase() }));
+  });
+  const words = queries.join(" ").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3);
+  return all.map((n: any) => ({ n, hits: words.filter((w) => n._k.includes(w)).length }))
+    .filter((x: any) => x.hits > 0).sort((a: any, b: any) => b.hits - a.hits).slice(0, 5)
+    .map(({ n }: any) => { const { _k, ...rest } = n; return rest; });
+}
+
 export function newsSearch(env: Env, queries: string[]): Promise<ProviderResult> {
   return run("Live news", async () => {
     const jobs: Promise<NewsItem[]>[] = queries.slice(0, 3).map((q) => googleNews(q).catch(() => []));
+    jobs.unshift(sylestalNews(queries).catch(() => []));
     if (env.GNEWS_API_KEY) for (const q of queries.slice(0, 2)) jobs.push(
       json<any>(`https://gnews.io/api/v4/search?q=${encodeURIComponent(q)}&lang=en&country=in&max=8&apikey=${env.GNEWS_API_KEY}`, {}, 15000)
         .then((r) => (r.articles || []).map((a: any) => ({ title: a.title, url: a.url, source: a.source?.name || "GNews", date: a.publishedAt, summary: a.description })))
