@@ -177,7 +177,7 @@ function toSolutionKey(v: any): SolutionKey {
   const byLabel = Object.values(SOLUTIONS).find((x) => x.key !== "general" && (t.includes(x.label.toLowerCase().split(" (")[0]) || x.label.toLowerCase().startsWith(t)));
   if (byLabel) return byLabel.key;
   const rules: [RegExp, SolutionKey][] = [[/data ?cent|colo|\bdr\b|disaster|rack/, "data_centre"], [/iaas|cloud|hyperscal/, "iaas_cloud"], [/gpu|ai infra/, "gpu"],
-    [/secur|vapt|soc|siem|cyber/, "it_security"], [/dpdp|privacy|consent/, "dpdp"], [/migrat|database|oracle|postgres|db2/, "db_migration"], [/e.?waste|itad|destruct/, "ewaste"]];
+    [/secur|vapt|soc|siem|cyber/, "it_security"], [/dpdp|privacy|consent/, "dpdp"], [/migrat|database|oracle|postgres|db2/, "db_migration"], [/e.?waste|itad|destruct|dispos|recycl|laptop|hard ?(disk|drive)|data wip|sanitis|sanitiz|shred/, "ewaste"]];
   return rules.find(([re]) => re.test(t))?.[1] || "general";
 }
 
@@ -474,11 +474,15 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
   ]);
   const kb = retrieveKb(expanded, intent === "general" ? [] : [intent], 6000).filter((c) => clip(c.text.replace(/^#+.*$/gm, ""), 50).length > 20).slice(0, 3);
 
+  const okUrl = (o: any) => o?.link && !/google\.com\/(goto|url)/.test(o.link);
+  if (g?.organic) g.organic = g.organic.filter(okUrl); if (off?.organic) off.organic = off.organic.filter(okUrl);
+  const kbRel = kb.filter((c) => relevant({ title: c.heading, snippet: c.text }));
   const organic: any[] = g?.organic || [], official: any[] = (off?.organic || []).filter(relevant).slice(0, 3);
   const paa: any[] = (g?.peopleAlsoAsk || []).filter((x: any) => x.snippet).slice(0, 3);
   const ab = g?.answerBox, kg = g?.knowledgeGraph;
   const lead = ab?.answer || ab?.snippet
     ? { text: ab.answer || ab.snippet, url: ab.link, title: ab.title }
+    : kbRel[0] && (intent === "dpdp" || intent === "ewaste" || intent === "db_migration") ? { text: kbRel[0].text.replace(/^#+.*$/gm, ""), url: official[0]?.link || sol.page, title: kbRel[0].heading }
     : kg?.description ? { text: kg.description, url: kg.descriptionLink || kg.website, title: kg.title }
     : official[0] ? { text: official[0].snippet, url: official[0].link, title: official[0].title }
     : paa[0] ? { text: paa[0].snippet, url: paa[0].link, title: paa[0].title }
@@ -487,7 +491,7 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
   const L: string[] = [];
   L.push("## Quick answer");
   if (lead) L.push(`${clip(lead.text, 400)}${lead.url ? ` ([${domainOf(lead.url) || "source"}](${lead.url}))` : ""}`);
-  else if (kb[0]) L.push(clip(kb[0].text, 400));
+  else if (kbRel[0]) L.push(clip(kbRel[0].text, 400));
   else L.push("I couldn't find a direct answer in live search just now. The detailed AI analysis below can research it properly.");
   if (official.length) {
     L.push("", "### From official sources");
@@ -497,9 +501,9 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
     L.push("", "### People also ask");
     for (const x of paa) L.push(`- **${clip(x.question, 120)}** ${clip(x.snippet, 200)}${x.link ? ` ([${domainOf(x.link)}](${x.link}))` : ""}`);
   }
-  if (kb.length) {
+  if (kbRel.length) {
     L.push("", "### From Sylestal Digital");
-    for (const c of kb) L.push(`- **${clip(c.heading, 90)}**: ${clip(c.text.replace(/^#+.*$/gm, ""), 220)}`);
+    for (const c of kbRel) L.push(`- **${clip(c.heading, 90)}**: ${clip(c.text.replace(/^#+.*$/gm, ""), 220)}`);
     if (intent !== "general") L.push(`- See [${sol.label}](${sol.page}) on sylestaldigital.com`);
   }
   const seen = new Set([lead?.url, ...official.map((o) => o.link), ...paa.map((x) => x.link)]);
@@ -519,7 +523,7 @@ async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): 
     ...(lead?.url ? [{ title: lead.title || lead.url, url: lead.url, provider: "Google" }] : []),
     ...official.map((o) => ({ title: o.title, url: o.link, snippet: o.snippet, provider: "Official site" })),
     ...paa.filter((x) => x.link).map((x) => ({ title: x.title || x.question, url: x.link, snippet: x.snippet, provider: "Google" })),
-    ...kbAsSources(kb), ...top.map((o) => ({ title: o.title, url: o.link, snippet: o.snippet, provider: "Google" })),
+    ...kbAsSources(kbRel), ...top.map((o) => ({ title: o.title, url: o.link, snippet: o.snippet, provider: "Google" })),
     ...nn.map((n) => ({ title: n.title, url: n.url, date: n.date, provider: "News" })),
   ] as Source[], 25);
   const related = [...(g?.peopleAlsoAsk || []).map((x: any) => x.question), ...(g?.relatedSearches || []).map((x: any) => x.query)].filter(Boolean).slice(0, 4);
