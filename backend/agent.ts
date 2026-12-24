@@ -18,7 +18,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import {
   Env, Source, ProviderResult, claude, openai, extraLLMs, webSearchAll, newsSearch, sitePageText, enrichOrg,
-  sendEmail, pushToHubSpot, postWebhook, dedupeSources, extractJSON, rss, googleNews, NewsItem, cached,
+  sendEmail, pushToHubSpot, postWebhook, dedupeSources, extractJSON, rss, googleNews, NewsItem, cached, serperFull, sylestalNews,
 } from "./providers";
 import { retrieveKb, kbAsSources, kbBlock, KbChunk, KB_STATS } from "./kb";
 import { COMPANY, OWNERS, SOLUTIONS, PERSONAS, DC_SEED, INDIA_DC_HUBS, NEWS_SOURCES, kbForPrompt, solutionByKey, SolutionKey, PersonaKey } from "./knowledge";
@@ -428,6 +428,115 @@ Reply with JSON: {"verdict":"ok"|"revise","issues":["specific fix 1", ...]} — 
 // ═════════════════════════════════════════════════════════════════════════════
 // Pipeline
 // ═════════════════════════════════════════════════════════════════════════════
+// ═════════════════════════════════════════════════════════════════════════════
+// Instant answer — free sources only (Google, official sites, Sylestal knowledge, news). No AI cost.
+// ═════════════════════════════════════════════════════════════════════════════
+const OFFICIAL_SITES: Record<string, string> = {
+  dpdp: "site:meity.gov.in OR site:dpb.gov.in OR site:indiacode.nic.in OR site:egazette.gov.in",
+  it_security: "site:cert-in.org.in OR site:meity.gov.in OR site:rbi.org.in",
+  data_centre: "site:meity.gov.in OR site:rbi.org.in OR site:sebi.gov.in OR site:ndma.gov.in",
+  iaas_cloud: "site:meity.gov.in OR site:rbi.org.in",
+  gpu: "site:indiaai.gov.in OR site:meity.gov.in",
+  ewaste: "site:cpcb.nic.in OR site:moef.gov.in OR site:meity.gov.in",
+  db_migration: "site:postgresql.org OR site:oracle.com OR site:learn.microsoft.com OR site:ibm.com",
+  general: "site:gov.in",
+};
+const clip = (t: string, n = 260) => { const x = String(t || "").replace(/[#*_`>|]/g, "").replace(/\s+/g, " ").trim(); return x.length > n ? x.slice(0, n).replace(/\s\S*$/, "") + "…" : x; };
+const within = <T,>(p: Promise<T>, ms: number, fallback: T) => Promise.race([p.catch(() => fallback), new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
+const domainOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+
+interface Quick { markdown: string; sources: Source[]; related: string[]; intent: SolutionKey; ms: number }
+const quickCache = new Map<string, { at: number; q: Quick }>();
+
+async function quickAnswer(env: Env, msg: string, intentHint?: SolutionKey): Promise<Quick> {
+  const t0 = Date.now();
+  const key = msg.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const hit = quickCache.get(key);
+  if (hit && Date.now() - hit.at < 6 * 3600e3) return { ...hit.q, ms: Date.now() - t0 };
+
+  let intent = intentHint && intentHint !== "general" ? intentHint : toSolutionKey(msg);
+  const sol = solutionByKey(intent);
+  const q = /india/i.test(msg) ? msg : `${msg} India`;
+  const [g, off, news] = await Promise.all([
+    within(serperFull(env, q), 4000, null),
+    within(serperFull(env, `${msg} ${OFFICIAL_SITES[intent] || OFFICIAL_SITES.general}`), 4000, null),
+    within(Promise.all([sylestalNews([msg, sol.label]), googleNews(`${msg} India`).catch(() => [] as NewsItem[])]).then(([a, b]) => [...a, ...b]), 3000, [] as NewsItem[]),
+  ]);
+  const kb = retrieveKb(msg, intent === "general" ? [] : [intent], 4000).slice(0, 3);
+
+  const organic: any[] = g?.organic || [], official: any[] = (off?.organic || []).slice(0, 3);
+  const paa: any[] = (g?.peopleAlsoAsk || []).filter((x: any) => x.snippet).slice(0, 3);
+  const ab = g?.answerBox, kg = g?.knowledgeGraph;
+  const lead = ab?.answer || ab?.snippet
+    ? { text: ab.answer || ab.snippet, url: ab.link, title: ab.title }
+    : kg?.description ? { text: kg.description, url: kg.descriptionLink || kg.website, title: kg.title }
+    : official[0] ? { text: official[0].snippet, url: official[0].link, title: official[0].title }
+    : paa[0] ? { text: paa[0].snippet, url: paa[0].link, title: paa[0].title }
+    : organic[0] ? { text: organic[0].snippet, url: organic[0].link, title: organic[0].title } : null;
+
+  const L: string[] = [];
+  L.push("## Quick answer");
+  if (lead) L.push(`${clip(lead.text, 400)}${lead.url ? ` ([${domainOf(lead.url) || "source"}](${lead.url}))` : ""}`);
+  else if (kb[0]) L.push(clip(kb[0].text, 400));
+  else L.push("I couldn't find a direct answer in live search just now. The detailed AI analysis below can research it properly.");
+  if (official.length) {
+    L.push("", "### From official sources");
+    for (const o of official) L.push(`- **[${clip(o.title, 90)}](${o.link})** (${domainOf(o.link)}): ${clip(o.snippet, 200)}`);
+  }
+  if (paa.length) {
+    L.push("", "### People also ask");
+    for (const x of paa) L.push(`- **${clip(x.question, 120)}** ${clip(x.snippet, 200)}${x.link ? ` ([${domainOf(x.link)}](${x.link}))` : ""}`);
+  }
+  if (kb.length) {
+    L.push("", "### From Sylestal Digital");
+    for (const c of kb) L.push(`- **${clip(c.heading, 90)}**: ${clip(c.text.replace(/^#+.*$/m, ""), 220)}`);
+    if (intent !== "general") L.push(`- See [${sol.label}](${sol.page}) on sylestaldigital.com`);
+  }
+  const seen = new Set([lead?.url, ...official.map((o) => o.link), ...paa.map((x) => x.link)]);
+  const top = organic.filter((o) => !seen.has(o.link)).slice(0, 4);
+  if (top.length) {
+    L.push("", "### Top results on Google");
+    for (const o of top) L.push(`- **[${clip(o.title, 90)}](${o.link})**: ${clip(o.snippet, 180)}`);
+  }
+  const nn = (news as NewsItem[]).slice(0, 3);
+  if (nn.length) {
+    L.push("", "### Latest news");
+    for (const n of nn) L.push(`- [${clip(n.title, 120)}](${n.url})${n.source ? ` · ${clip(n.source, 40)}` : ""}${n.date ? ` · ${String(n.date).slice(0, 16)}` : ""}`);
+  }
+  L.push("", `_Checked live on ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST. For a recommendation tailored to your organisation, choose **Get a detailed AI analysis**._`);
+
+  const sources: Source[] = dedupeSources([
+    ...(lead?.url ? [{ title: lead.title || lead.url, url: lead.url, provider: "Google" }] : []),
+    ...official.map((o) => ({ title: o.title, url: o.link, snippet: o.snippet, provider: "Official site" })),
+    ...paa.filter((x) => x.link).map((x) => ({ title: x.title || x.question, url: x.link, snippet: x.snippet, provider: "Google" })),
+    ...kbAsSources(kb), ...top.map((o) => ({ title: o.title, url: o.link, snippet: o.snippet, provider: "Google" })),
+    ...nn.map((n) => ({ title: n.title, url: n.url, date: n.date, provider: "News" })),
+  ] as Source[], 25);
+  const related = [...(g?.peopleAlsoAsk || []).map((x: any) => x.question), ...(g?.relatedSearches || []).map((x: any) => x.query)].filter(Boolean).slice(0, 4);
+  const out: Quick = { markdown: L.join("\n"), sources, related, intent, ms: Date.now() - t0 };
+  if (g || off) quickCache.set(key, { at: Date.now(), q: out });
+  if (quickCache.size > 500) quickCache.delete(quickCache.keys().next().value as string);
+  return out;
+}
+
+async function runQuick(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit, note?: string) {
+  emit("step", { id: "quick", label: "Searching Google, official sites and Sylestal knowledge", status: "running" });
+  const qa = await quickAnswer(env, msg, s.intents.find((i) => i !== "general") as SolutionKey | undefined);
+  emit("step", { id: "quick", label: "Searching Google, official sites and Sylestal knowledge", status: "done", detail: `${qa.sources.length} sources · ${(qa.ms / 1000).toFixed(1)}s` });
+  const sol = solutionByKey(qa.intent);
+  if (qa.intent !== "general") s.intents = Array.from(new Set([...s.intents.filter((i) => i !== "general"), qa.intent]));
+  const markdown = (note ? `> ${note}\n\n` : "") + qa.markdown;
+  const messageId = uid();
+  const solution = { key: sol.key, label: sol.label, url: sol.page, inquiry: sol.inquiry };
+  s.turns.push({ id: messageId, role: "assistant", content: markdown, at: now(), meta: { mode: "quick", intent: qa.intent, sources: qa.sources, solution, ms: qa.ms } as any });
+  await store.put(s);
+  emit("answer", { messageId, markdown, mode: "quick", confidence: "medium", questions: [], related: qa.related, ms: qa.ms,
+    sources: qa.sources.map(({ title, url, provider, date }) => ({ title, url, provider, date })),
+    solution, showOffering: qa.intent !== "general", revisionOf: null, booking: env.BOOKING_URL || null, persona: s.persona, context: s.context });
+  const bg = leadActions(env, s, s.leadScore, true).catch((e) => console.error("lead actions", e));
+  ctx.waitUntil ? ctx.waitUntil(bg) : void bg;
+}
+
 async function runAgent(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
   opts: { feedback?: { reason?: string; comment?: string; previous?: string }; replaceMessageId?: string; attachments?: Attachment[]; userTurnId?: string } = {}) {
   const deep = env.DEPTH === "deep" || !!opts.feedback;
@@ -468,6 +577,7 @@ async function runAgent(env: Env, ctx: Ctx, s: Session, msg: string, emit: Emit,
   emit("step", { id: "analyst", label: p.discovery_needed ? "Preparing smart questions" : "Analysing & reasoning across sources", status: "running" });
   let a = await analyse(env, s, msg, p, rs, { feedback: opts.feedback }, (md) => emit("draft", { markdown: md }));
   emit("step", { id: "analyst", label: p.discovery_needed ? "Preparing smart questions" : "Analysing & reasoning across sources", status: "done" });
+  if (a.mode === "unavailable") return runQuick(env, ctx, s, msg, emit, "The detailed AI analysis isn't available right now, so here is what live sources say. Please try the detailed analysis again in a few minutes.");
 
   if (deep && a.mode === "analysis") {
     emit("step", { id: "critic", label: "Cross-checking with a second AI model", status: "running" });
@@ -566,11 +676,11 @@ ${kind !== "new" && lastA ? `<h3 style="margin:16px 0 8px">Latest answer given</
   return { subject, html };
 }
 
-async function leadActions(env: Env, s: Session, prevScore: number) {
+async function leadActions(env: Env, s: Session, prevScore: number, skipEnrich = false) {
   const to = [env.LEAD_TO || COMPANY.email];
   const studentOnly = s.persona?.key === "student" && s.leadScore < 20;
   if (!s.emailed.lead) {
-    if (!s.enrichment) await enrichCompany(env, s).catch(() => {});
+    if (!s.enrichment && !skipEnrich) await enrichCompany(env, s).catch(() => {});
     const m = await leadEmailHTML(env, s, "new");
     await sendEmail(env, { to, subject: (studentOnly ? "[Student] " : "") + m.subject, html: m.html, replyTo: s.lead.email });
     s.emailed.lead = now();
@@ -698,8 +808,15 @@ export async function handle(req: Request, env: Env, ctx: Ctx = {}): Promise<Res
         const msg = (String(body.message || "").trim() || (att.ok.length ? "Analyse the attached file(s): what matters, what's missing or risky, and what I should do next." : "")).slice(0, 2000);
         if (!msg) return jsonRes({ error: "Empty message" }, 400, h);
         s.docs ||= [];
-        if (s.turns.filter((t) => t.role === "user").length >= Number(env.MAX_TURNS_PER_SESSION || 15))
+        const wantsAI = body.mode === "deep" || att.ok.length > 0 || /^(my answers:|skip the questions)/i.test(msg);
+        if (s.turns.filter((t) => t.role === "user").length >= Number(env.MAX_TURNS_PER_SESSION || 30))
           return jsonRes({ error: "You've reached the limit for this session. Our team will be happy to continue the conversation directly." }, 429, h);
+        if (!wantsAI) {                                                      // instant answer from free sources
+          if (limited(`quick:${ip}`, 60, 3600e3)) return jsonRes({ error: "Too many questions in a short time. Please try again shortly." }, 429, h);
+          s.turns.push({ id: uid(), role: "user", content: msg, at: now() });
+          await store.put(s);
+          return sse(h, (emit) => runQuick(env, ctx, s, msg, emit));
+        }
         { const why = overBudget(env, ip); if (why) return jsonRes({ error: why }, 429, h); }
         const userTurnId = uid();
         s.turns.push({ id: userTurnId, role: "user", content: msg, at: now(), meta: att.ok.length ? { attachments: att.ok.map(({ name, kind, size }) => ({ name, kind, size })) } : undefined });

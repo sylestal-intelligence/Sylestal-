@@ -523,14 +523,15 @@ function addThinking() {
   $("#thread").appendChild(el); el.scrollIntoView({ behavior: "smooth", block: "start" }); return el;
 }
 
-async function ask(text, files = []) {
+async function ask(text, files = [], opts = {}) {
   if (busy) return toast("Still researching your last question…");
   if (!sessionId) { pending = { text, files }; return openLead(); }
-  showWorkspace(); addUser(text, files); const ph = addThinking(); resetSteps();
+  showWorkspace(); addUser(opts.deep ? `Detailed AI analysis: ${text}` : text, files); const ph = addThinking(); resetSteps();
+  if (opts.deep) $(".tt", ph).textContent = "Researching in depth with Claude, ChatGPT and live sources…";
   if (files.length) $(".tt", ph).textContent = `Reading your file${files.length > 1 ? "s" : ""}…`;
   busy = true; setBusy(true);
   const attachments = files.map(({ name, kind, mediaType, size, data, text: t, sourceType }) => ({ name, kind, mediaType, size, data, text: t, sourceType }));
-  await stream("/api/agent", { sessionId, message: text, attachments }, ph, text || "Analyse the attached files");
+  await stream("/api/agent", { sessionId, message: text, attachments, mode: opts.deep ? "deep" : "quick" }, ph, text || "Analyse the attached files");
   busy = false; setBusy(false);
 }
 function setBusy(b) { document.querySelectorAll(".send").forEach((x) => (x.disabled = b)); }
@@ -613,6 +614,23 @@ function renderAnswer(holder, d, questionText) {
     holder.innerHTML = `<div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b></div><div class="md">${md(d.markdown, [])}</div>`;
     return;
   }
+  if (d.mode === "quick") {
+    holder.className = "msg-a"; holder.dataset.id = d.messageId;
+    holder.innerHTML = `
+      <div class="mh"><span class="avatar">S</span><b>Sylestal Intelligence</b><span class="tag">Quick answer</span>
+        ${d.ms != null ? `<span class="tag">${(d.ms / 1000).toFixed(1)}s</span>` : ""}${d.sources?.length ? `<span class="tag">${d.sources.length} sources</span>` : ""}</div>
+      <div class="md">${md(d.markdown, [])}</div>
+      ${d.related?.length ? `<div class="qs"><small>Related questions</small><div class="opts">${d.related.map((r) => `<button type="button" class="opt" data-act="related" data-q="${esc(r)}">${esc(r)}</button>`).join("")}</div></div>` : ""}
+      ${d.showOffering && d.solution ? offeringHTML(d.solution) : ""}
+      <div class="acts">
+        <button class="btn btn-p" data-act="deep">Get a detailed AI analysis</button>
+        <button class="ib" data-fb="up" title="Helpful"><svg><use href="#i-up"/></svg>Helpful</button>
+        <button class="ib" data-act="copy"><svg><use href="#i-copy"/></svg>Copy</button>
+      </div>`;
+    if (d.solution) $("#nextCard h4").textContent = `Talk to a ${d.solution.label.split(" (")[0]} specialist`;
+    wireAnswer(holder, d);
+    return;
+  }
   const modeTag = { discovery: ["Understanding your needs", "amber"], analysis: ["Recommendation", "red"], offering: ["Sylestal offering", "red"], learning: ["Explainer", ""] }[d.mode] || ["Answer", ""];
   holder.className = "msg-a" + (d.revisionOf ? " v2" : "");
   holder.dataset.id = d.messageId;
@@ -657,6 +675,10 @@ function startRedirect(holder, url) {
 
 function wireAnswer(holder, d) {
   holder.addEventListener("click", async (e) => {
+    const rel = e.target.closest('[data-act="related"]');
+    if (rel) return ask(rel.dataset.q);
+    const deepBtn = e.target.closest('[data-act="deep"]');
+    if (deepBtn) return ask(answers.get(d.messageId)?.questionText || "", [], { deep: true });
     const opt = e.target.closest(".opt");
     if (opt) { const q = opt.closest(".q, .fb"); if (q && q.classList.contains("q") && q.dataset.multi !== "1") q.querySelectorAll(".opt").forEach((o) => o !== opt && o.classList.remove("sel")); opt.classList.toggle("sel"); return; }
     const a = e.target.closest("[data-act],[data-fb]"); if (!a) return;

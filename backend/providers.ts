@@ -252,6 +252,15 @@ export function serper(env: Env, q: string) {
   });
 }
 
+/** Full Google result page via Serper (answer box, knowledge graph, "People also ask", organic) — cached 6 h. */
+export function serperFull(env: Env, q: string): Promise<any> {
+  if (!env.SERPER_API_KEY) return Promise.resolve(null);
+  return cached(`serperfull:${q.toLowerCase()}`, 6 * 3600e3, () => json<any>("https://google.serper.dev/search", {
+    method: "POST", headers: { "X-API-KEY": env.SERPER_API_KEY!, "content-type": "application/json" },
+    body: JSON.stringify({ q, gl: "in", hl: "en", num: 8 }),
+  }, 8000)).catch(() => null);
+}
+
 export function googleCSE(env: Env, q: string) {
   return run("Google Programmable Search", async () => {
     const u = `https://www.googleapis.com/customsearch/v1?key=${env.GOOGLE_CSE_KEY}&cx=${env.GOOGLE_CSE_CX}&gl=in&num=8&q=${encodeURIComponent(q)}`;
