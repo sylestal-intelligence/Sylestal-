@@ -15,6 +15,8 @@ if (existsSync(envFile)) for (const line of readFileSync(envFile, "utf8").split(
 }
 const env = process.env as unknown as Env;
 if (!env.ANTHROPIC_API_KEY) console.warn("⚠  ANTHROPIC_API_KEY is not set — /api/agent will fail. The page still runs in preview mode.");
+process.on("unhandledRejection", (e) => console.error("unhandledRejection", e));
+process.on("uncaughtException", (e) => console.error("uncaughtException", e));
 const port = Number(process.env.PORT || 8787);
 const page = join(here, "..", "frontend", "index.html");
 
