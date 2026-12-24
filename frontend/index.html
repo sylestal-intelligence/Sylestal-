@@ -623,7 +623,7 @@ function renderAnswer(holder, d, questionText) {
       ${d.related?.length ? `<div class="qs"><small>Related questions</small><div class="opts">${d.related.map((r) => `<button type="button" class="opt" data-act="related" data-q="${esc(r)}">${esc(r)}</button>`).join("")}</div></div>` : ""}
       ${d.showOffering && d.solution ? offeringHTML(d.solution) : ""}
       <div class="acts">
-        <button class="btn btn-p" data-act="deep">Get a detailed AI analysis</button>
+        <button class="btn btn-g" data-act="deep" title="Uses Claude and ChatGPT. Best for complex questions the sources above don't answer.">Complex question? Ask our AI analyst</button>
         <button class="ib" data-fb="up" title="Helpful"><svg><use href="#i-up"/></svg>Helpful</button>
         <button class="ib" data-act="copy"><svg><use href="#i-copy"/></svg>Copy</button>
       </div>`;

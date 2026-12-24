@@ -448,23 +448,33 @@ const domainOf = (u: string) => { try { return new URL(u).hostname.replace(/^www
 interface Quick { markdown: string; sources: Source[]; related: string[]; intent: SolutionKey; ms: number }
 const quickCache = new Map<string, { at: number; q: Quick }>();
 
-async function quickAnswer(env: Env, msg: string, intentHint?: SolutionKey): Promise<Quick> {
+const FILLER = /^(please\s+)?(can you\s+|could you\s+)?(search|look|find|tell me|show me|give me|explain|help me|i want to know|i need|what about)\b(\s+(for|about|on|up))?\s*/i;
+const ACRONYMS: [RegExp, string][] = [[/\bdr\b/gi, "disaster recovery (DR)"], [/\bdc\b/gi, "data centre"], [/\bcolo\b/gi, "colocation"], [/\bdpdp\b/gi, "DPDP Act"],
+  [/\bvapt\b/gi, "VAPT security testing"], [/\bitad\b/gi, "IT asset disposal"], [/\bsoc\b/gi, "security operations centre (SOC)"], [/\bgpu\b/gi, "GPU cloud"]];
+const STOP = new Set("the a an of in on for to and or is are what how why which who when where does do i my we our you your best top with about india indian".split(" "));
+const MOSTLY_COMMERCIAL = new Set(["data_centre", "iaas_cloud", "gpu", "db_migration"]);   // official-site search adds little here
+
+async function quickAnswer(env: Env, rawMsg: string, intentHint?: SolutionKey): Promise<Quick> {
+  const msg = rawMsg.replace(FILLER, "").trim() || rawMsg;
+  let expanded = msg; for (const [re, w] of ACRONYMS) expanded = expanded.replace(re, w);
+  const terms = expanded.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
+  const relevant = (o: any) => { const t = `${o.title} ${o.snippet || ""}`.toLowerCase(); return terms.filter((w) => t.includes(w)).length >= Math.min(2, terms.length); };
   const t0 = Date.now();
   const key = msg.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
   const hit = quickCache.get(key);
   if (hit && Date.now() - hit.at < 6 * 3600e3) return { ...hit.q, ms: Date.now() - t0 };
 
-  let intent = intentHint && intentHint !== "general" ? intentHint : toSolutionKey(msg);
+  let intent = toSolutionKey(msg); if (intent === "general" && intentHint) intent = intentHint;
   const sol = solutionByKey(intent);
-  const q = /india/i.test(msg) ? msg : `${msg} India`;
+  const q = /india|mumbai|delhi|chennai|bengaluru|bangalore|hyderabad|pune|kolkata/i.test(expanded) ? expanded : `${expanded} India`;
   const [g, off, news] = await Promise.all([
     within(serperFull(env, q), 4000, null),
-    within(serperFull(env, `${msg} ${OFFICIAL_SITES[intent] || OFFICIAL_SITES.general}`), 4000, null),
-    within(Promise.all([sylestalNews([msg, sol.label]), googleNews(`${msg} India`).catch(() => [] as NewsItem[])]).then(([a, b]) => [...a, ...b]), 3000, [] as NewsItem[]),
+    MOSTLY_COMMERCIAL.has(intent) ? Promise.resolve(null) : within(serperFull(env, `${expanded} ${OFFICIAL_SITES[intent] || OFFICIAL_SITES.general}`), 4000, null),
+    within(Promise.all([sylestalNews([expanded, sol.label]), googleNews(q).catch(() => [] as NewsItem[])]).then(([a, b]) => [...a, ...b]), 3000, [] as NewsItem[]),
   ]);
-  const kb = retrieveKb(msg, intent === "general" ? [] : [intent], 4000).slice(0, 3);
+  const kb = retrieveKb(expanded, intent === "general" ? [] : [intent], 6000).filter((c) => clip(c.text.replace(/^#+.*$/gm, ""), 50).length > 20).slice(0, 3);
 
-  const organic: any[] = g?.organic || [], official: any[] = (off?.organic || []).slice(0, 3);
+  const organic: any[] = g?.organic || [], official: any[] = (off?.organic || []).filter(relevant).slice(0, 3);
   const paa: any[] = (g?.peopleAlsoAsk || []).filter((x: any) => x.snippet).slice(0, 3);
   const ab = g?.answerBox, kg = g?.knowledgeGraph;
   const lead = ab?.answer || ab?.snippet
@@ -489,7 +499,7 @@ async function quickAnswer(env: Env, msg: string, intentHint?: SolutionKey): Pro
   }
   if (kb.length) {
     L.push("", "### From Sylestal Digital");
-    for (const c of kb) L.push(`- **${clip(c.heading, 90)}**: ${clip(c.text.replace(/^#+.*$/m, ""), 220)}`);
+    for (const c of kb) L.push(`- **${clip(c.heading, 90)}**: ${clip(c.text.replace(/^#+.*$/gm, ""), 220)}`);
     if (intent !== "general") L.push(`- See [${sol.label}](${sol.page}) on sylestaldigital.com`);
   }
   const seen = new Set([lead?.url, ...official.map((o) => o.link), ...paa.map((x) => x.link)]);
@@ -503,7 +513,7 @@ async function quickAnswer(env: Env, msg: string, intentHint?: SolutionKey): Pro
     L.push("", "### Latest news");
     for (const n of nn) L.push(`- [${clip(n.title, 120)}](${n.url})${n.source ? ` · ${clip(n.source, 40)}` : ""}${n.date ? ` · ${String(n.date).slice(0, 16)}` : ""}`);
   }
-  L.push("", `_Checked live on ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST. For a recommendation tailored to your organisation, choose **Get a detailed AI analysis**._`);
+  L.push("", `_Checked live on ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST. For a recommendation tailored to your organisation, use **Ask our AI analyst** below._`);
 
   const sources: Source[] = dedupeSources([
     ...(lead?.url ? [{ title: lead.title || lead.url, url: lead.url, provider: "Google" }] : []),
@@ -680,7 +690,7 @@ async function leadActions(env: Env, s: Session, prevScore: number, skipEnrich =
   const to = [env.LEAD_TO || COMPANY.email];
   const studentOnly = s.persona?.key === "student" && s.leadScore < 20;
   if (!s.emailed.lead) {
-    if (!s.enrichment && !skipEnrich) await enrichCompany(env, s).catch(() => {});
+    if (!s.enrichment && !skipEnrich && env.ENRICH_WITH_AI === "true") await enrichCompany(env, s).catch(() => {});
     const m = await leadEmailHTML(env, s, "new");
     await sendEmail(env, { to, subject: (studentOnly ? "[Student] " : "") + m.subject, html: m.html, replyTo: s.lead.email });
     s.emailed.lead = now();
@@ -796,7 +806,7 @@ export async function handle(req: Request, env: Env, ctx: Ctx = {}): Promise<Res
           persona: null, intents: [], context: {}, leadScore: 0, bant: {}, turns: [], feedback: [], emailed: {}, docs: [] };
         if (body.role && PERSONAS.some((p) => p.key === body.role)) s.persona = { key: body.role, label: PERSONAS.find((p) => p.key === body.role)!.label, confidence: 1, signals: ["self-declared"], overridden: true };
         await store.put(s);
-        const bg = enrichCompany(env, s).catch(() => {}); ctx.waitUntil ? ctx.waitUntil(bg) : void bg;
+        if (env.ENRICH_WITH_AI === "true") { const bg = enrichCompany(env, s).catch(() => {}); ctx.waitUntil ? ctx.waitUntil(bg) : void bg; }   // AI company research only when switched on
         return jsonRes({ sessionId: s.id }, 200, h);
       }
 

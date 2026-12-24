@@ -40,6 +40,7 @@ export interface Env {
   MAX_QUESTIONS_PER_IP_HOUR?: string;      // default 10 (spend guard)
   MAX_QUESTIONS_PER_IP_DAY?: string;       // default 25
   MAX_QUESTIONS_PER_DAY?: string;          // default 300, whole site
+  ENRICH_WITH_AI?: string;                 // "true" = Claude researches each new lead's company (costs credit)
   ADMIN_TOKEN?: string;                    // protects GET /api/admin/* (document downloads, lead list)
   PUBLIC_API_URL?: string;                 // e.g. https://api.sylestaldigital.com — used for download links in e-mails
 }
