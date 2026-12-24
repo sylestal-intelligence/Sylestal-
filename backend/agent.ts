@@ -268,8 +268,10 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
   add("Live news (30 days)", newsSearch(env, p.news_queries.length ? p.news_queries : [sol.label + " India"]));
   add("sylestaldigital.com", sitePageText(sol.page).then((t) => ({ provider: "Sylestal site", ok: !!t, text: t, sources: [], ms: 0 })));
 
+  const capMs = deep ? 120000 : 60000;                                   // never let one slow source hold up the answer
   const results = await Promise.all(jobs.map(async (j) => {
-    const r = await j.p;
+    const r = await Promise.race([j.p, new Promise<ProviderResult>((res) => setTimeout(() =>
+      res({ provider: j.label, ok: false, text: "", sources: [], ms: capMs, error: "Skipped: took too long" }), capMs))]);
     emit("step", { id: j.label, label: j.label, status: r.ok ? "done" : "skipped", detail: r.ok ? `${r.sources.length} sources · ${(r.ms / 1000).toFixed(1)}s` : (r.error || "").slice(0, 120) });
     return r;
   }));
