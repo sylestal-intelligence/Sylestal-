@@ -197,6 +197,7 @@ footer{background:var(--footer);color:rgba(255,255,255,.6);padding:72px 0 28px;f
 /* modal */
 .modal{position:fixed;inset:0;z-index:80;background:rgba(17,24,39,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
+.embed .modal{align-items:flex-start;padding:12px}.embed .dlg{max-height:min(600px,calc(100vh - 24px));padding:22px}.embed .dlg h3{font-size:24px}.embed .dlg p{margin-bottom:12px;font-size:14px}.embed .consent{margin:10px 0;font-size:11.5px}
 .dlg{width:100%;max-width:540px;background:#fff;border-radius:24px;padding:30px;max-height:94vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.25)}
 .dlg h3{margin:0 0 6px;font-weight:600;font-size:30px;line-height:1.1}.dlg p{margin:0 0 18px;color:var(--text-60);font-size:15px}
 .fgp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -397,14 +398,14 @@ html.embed{scroll-padding-top:16px}html.embed .side{top:16px;max-height:calc(100
 
 <div class="modal" id="leadModal" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
   <form class="dlg" id="leadForm" novalidate>
-    <h3 id="leadTitle">Before we start researching</h3>
-    <p>Tell us who you are so the analysis fits your organisation, and so a specialist can help if you want to go further.</p>
+    <h3 id="leadTitle">Before we answer</h3>
+    <p>Tell us who you are so we can tailor the answer, and so a specialist can help if you want to go further.</p>
     <div class="fgp">
       <label class="fld">Full name *<input name="name" required autocomplete="name" maxlength="80"></label>
       <label class="fld">Organisation *<input name="org" required autocomplete="organization" maxlength="120"></label>
       <label class="fld">Work e-mail *<input name="email" type="email" required autocomplete="email" maxlength="120"></label>
       <label class="fld">Phone *<input name="phone" type="tel" required autocomplete="tel" placeholder="+91 98xxx xxxxx" maxlength="18"></label>
-      <label class="fld full">Your role <span style="color:var(--dim)">(optional, we'll work it out otherwise)</span><select name="role" id="roleSel"><option value="">Let the AI work it out</option></select></label>
+      <label class="fld full">Your role <span style="color:var(--dim)">(optional, we'll work it out otherwise)</span><select name="role" id="roleSel"><option value="">Work it out from my questions</option></select></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     </div>
     <label class="consent"><input type="checkbox" name="consent" required>
@@ -412,7 +413,7 @@ html.embed{scroll-padding-top:16px}html.embed .side{top:16px;max-height:calc(100
     <div class="err" id="leadErr" role="alert"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button type="button" class="btn btn-g" id="leadCancel">Cancel</button>
-      <button type="submit" class="btn btn-p" id="leadSubmit">Start my research</button>
+      <button type="submit" class="btn btn-p" id="leadSubmit">Show my answer</button>
     </div>
   </form>
 </div>
