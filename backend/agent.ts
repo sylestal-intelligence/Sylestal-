@@ -359,12 +359,24 @@ ${notes || "(research unavailable — answer from approved content and general e
 ${extra?.feedback ? `\nTHE VISITOR DISLIKED YOUR PREVIOUS ANSWER.\nReason: ${extra.feedback.reason || "-"} | Comment: ${extra.feedback.comment || "-"}\nPrevious answer:\n${(extra.feedback.previous || "").slice(0, 6000)}\nProduce a MATERIALLY better answer that fixes this. Start answer_markdown with one italic line: "_Re-analysed based on your feedback: …_". mode must not be "discovery".` : ""}
 ${extra?.critique ? `\nA second model reviewed your draft. Fix every valid issue:\n${extra.critique}\n\nYOUR DRAFT:\n${extra.draft?.slice(0, 9000)}` : ""}`;
 
-  const r = await claude(env, { system: analystSystem(p), user, model: MODEL(env).main, maxTokens: 7000, label: "Analyst", timeoutMs: 180000 });
+  const r = await claude(env, { system: analystSystem(p), user, model: MODEL(env).main, maxTokens: 16000, label: "Analyst", timeoutMs: 280000 });
   const a = extractJSON<Analysis>(r.text);
   if (a?.answer_markdown) return normaliseAnalysis(a, p);
-  if (r.text) return normaliseAnalysis({ answer_markdown: r.text, mode: "analysis" } as Analysis, p);
+  const salvaged = salvageAnswer(r.text);                      // JSON cut off (e.g. very long answer): keep the readable part
+  if (salvaged) return normaliseAnalysis({ answer_markdown: salvaged, mode: "analysis" } as Analysis, p);
+  if (r.text && !/^\s*(```|\{)/.test(r.text)) return normaliseAnalysis({ answer_markdown: r.text, mode: "analysis" } as Analysis, p);
   console.error(`Analyst failed: ${r.error || "no text returned"}${env.ANTHROPIC_API_KEY ? "" : " (ANTHROPIC_API_KEY is not set)"}`);
   return { ...normaliseAnalysis({ answer_markdown: "Our live research isn't available for a moment, so I can't give you a properly researched answer yet. Please try again in a few minutes, or use **Talk to a specialist** and a Sylestal consultant will take it from here.", mode: "unavailable" } as Analysis, p), follow_up_questions: [], show_offering_card: false };
+}
+
+/** Pull answer_markdown out of a truncated JSON reply, unescaped, trimmed to the last complete line. */
+function salvageAnswer(text: string): string | null {
+  const m = text?.match(/"answer_markdown"\s*:\s*"((?:[^"\\]|\\.)*)/);
+  if (!m || m[1].length < 200) return null;
+  let raw = m[1].replace(/\\(?:u[0-9a-fA-F]{0,3})?$/, "");
+  try { raw = JSON.parse(`"${raw}"`); } catch { raw = raw.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\"); }
+  const cut = raw.lastIndexOf("\n");
+  return (cut > 0 ? raw.slice(0, cut) : raw).trim();
 }
 
 function normaliseAnalysis(a: Partial<Analysis>, p: Profile): Analysis {
