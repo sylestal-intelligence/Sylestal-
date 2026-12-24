@@ -277,7 +277,7 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
       sources: rs.flatMap((r) => r.sources.slice(0, 2).map((x) => ({ ...x, provider: "Provider website" }))), ms: Math.max(0, ...rs.map((r) => r.ms)),
     })));
   }
-  if (deep || evaluate || !searchApis) add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : evaluate ? 5 : 3 }, label: "Claude research", timeoutMs: 90000 }));
+  if (deep || evaluate || !searchApis) add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : 3 }, label: "Claude research", timeoutMs: 90000, ...(deep ? {} : { effort: "medium" as const }) }));
   if (env.OPENAI_API_KEY) add("ChatGPT · web research", openai(env, { instructions: researcherSystem, input: brief, webSearch: true, label: "ChatGPT research" }));
   for (const x of extraLLMs(env, "You are a senior Indian enterprise IT advisor. Give your independent expert view: key options, trade-offs, pitfalls, and what to verify. Bullets only.", brief))
     add("Expert model", x);
@@ -288,7 +288,7 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
   add("Live news (30 days)", newsSearch(env, p.news_queries.length ? p.news_queries : [sol.label + " India"]));
   add("sylestaldigital.com", sitePageText(sol.page).then((t) => ({ provider: "Sylestal site", ok: !!t, text: t, sources: [], ms: 0 })));
 
-  const capMs = deep ? 120000 : evaluate ? 60000 : 40000;                                   // never let one slow source hold up the answer
+  const capMs = deep ? 120000 : 40000;                                   // never let one slow source hold up the answer
   const results = await Promise.all(jobs.map(async (j) => {
     const r = await Promise.race([j.p, new Promise<ProviderResult>((res) => setTimeout(() =>
       res({ provider: j.label, ok: false, text: "", sources: [], ms: capMs, error: "Skipped: took too long" }), capMs))]);
