@@ -257,7 +257,7 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
   const jobs: { label: string; p: Promise<ProviderResult> }[] = [];
   const add = (label: string, pr: Promise<ProviderResult>) => { jobs.push({ label, p: pr }); emit("step", { id: label, label: `${label}`, status: "running" }); };
 
-  add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : 4 }, label: "Claude research", timeoutMs: 90000 }));
+  add("Claude · web research", claude(env, { system: researcherSystem, user: brief, model: MODEL(env).research, maxTokens: 4000, webSearch: { maxUses: deep ? 8 : 3 }, label: "Claude research", timeoutMs: 90000 }));
   if (env.OPENAI_API_KEY) add("ChatGPT · web research", openai(env, { instructions: researcherSystem, input: brief, webSearch: true, label: "ChatGPT research" }));
   for (const x of extraLLMs(env, "You are a senior Indian enterprise IT advisor. Give your independent expert view: key options, trade-offs, pitfalls, and what to verify. Bullets only.", brief))
     add("Expert model", x);
@@ -268,7 +268,7 @@ Mark anything uncertain as "unverified". Note conflicts between sources. Prefer 
   add("Live news (30 days)", newsSearch(env, p.news_queries.length ? p.news_queries : [sol.label + " India"]));
   add("sylestaldigital.com", sitePageText(sol.page).then((t) => ({ provider: "Sylestal site", ok: !!t, text: t, sources: [], ms: 0 })));
 
-  const capMs = deep ? 120000 : 60000;                                   // never let one slow source hold up the answer
+  const capMs = deep ? 120000 : 40000;                                   // never let one slow source hold up the answer
   const results = await Promise.all(jobs.map(async (j) => {
     const r = await Promise.race([j.p, new Promise<ProviderResult>((res) => setTimeout(() =>
       res({ provider: j.label, ok: false, text: "", sources: [], ms: capMs, error: "Skipped: took too long" }), capMs))]);
@@ -377,7 +377,7 @@ ${notes || "(research unavailable — answer from approved content and general e
 ${extra?.feedback ? `\nTHE VISITOR DISLIKED YOUR PREVIOUS ANSWER.\nReason: ${extra.feedback.reason || "-"} | Comment: ${extra.feedback.comment || "-"}\nPrevious answer:\n${(extra.feedback.previous || "").slice(0, 6000)}\nProduce a MATERIALLY better answer that fixes this. Start answer_markdown with one italic line: "_Re-analysed based on your feedback: …_". mode must not be "discovery".` : ""}
 ${extra?.critique ? `\nA second model reviewed your draft. Fix every valid issue:\n${extra.critique}\n\nYOUR DRAFT:\n${extra.draft?.slice(0, 9000)}` : ""}`;
 
-  const r = await claude(env, { system: analystSystem(p), user, model: MODEL(env).main, maxTokens: 16000, label: "Analyst", timeoutMs: 280000,
+  const r = await claude(env, { system: analystSystem(p), user, model: MODEL(env).main, maxTokens: 16000, label: "Analyst", timeoutMs: 280000, effort: extra?.feedback || extra?.critique ? "medium" : "low",
     onText: onDraft ? (t) => { const d = salvageAnswer(t, 40); if (d) onDraft(d); } : undefined });
   const a = extractJSON<Analysis>(r.text);
   if (a?.answer_markdown) return normaliseAnalysis(a, p);
